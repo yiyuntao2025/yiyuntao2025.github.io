@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题本</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    html, body { height: 100%; }
+    .mistakes-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .mistakes-title {
+      text-align: center;
+      font-size: 24px;
+      color: var(--brand);
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    /* 工具栏 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .toolbar select, .toolbar .btn { width: auto; }
+    .toolbar .spacer { flex: 1; }
+
+    /* 错题卡片 */
+    .mistake-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .m-question { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+    .m-type {
+      display: inline-block;
+      font-size: 12px;
+      color: #fff;
+      background: var(--brand);
+      border-radius: 4px;
+      padding: 1px 8px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .m-meta { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
+    .m-answer { font-size: 15px; margin-bottom: 8px; line-height: 1.6; }
+    .m-answer .wrong { color: var(--err); font-weight: bold; }
+    .m-answer .correct { color: var(--ok); font-weight: bold; }
+    .m-options { font-size: 14px; color: var(--text-sub); margin-bottom: 8px; }
+    .m-options .opt-item { margin: 2px 0; }
+    .m-options .opt-wrong { color: var(--err); }
+    .m-options .opt-correct { color: var(--ok); }
+    .m-actions { display: flex; gap: 10px; }
+    .m-analysis {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--brand-light);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text);
+    }
+    .m-analysis.show { display: block; }
+
+    .empty {
+      text-align: center;
+      color: var(--text-sub);
+      padding: 60px 0;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mistakes-wrap">
+    <div class="mistakes-title">错题本</div>
+    <div class="toolbar">
+      <select id="filter-source">
+        <option value="">全部来源</option>
+        <option value="闯关">闯关</option>
+        <option value="问答">问答</option>
+        <option value="计时">计时</option>
+      </select>
+      <button class="btn btn-sm" id="btn-sort">时间 ↓</button>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" id="btn-clear" style="color:var(--err);border-color:var(--err);">清空全部</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var listEl = document.getElementById('list');
+      var filterSource = document.getElementById('filter-source');
+      var btnSort = document.getElementById('btn-sort');
+      var btnClear = document.getElementById('btn-clear');
+
+      var sortDesc = true; // 默认时间降序
+
+      var OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      /* ---------- 时间格式化 ---------- */
+      function formatTime(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      /* ---------- 渲染列表 ---------- */
+      function render() {
+        var all = getMistakes();
+        var source = filterSource.value;
+
+        // 筛选来源
+        var arr = source ? all.filter(function (m) { return m.source === source; }) : all.slice();
+
+        // 排序
+        arr.sort(function (a, b) {
+          return sortDesc ? (b.time - a.time) : (a.time - b.time);
+        });
+
+        if (arr.length === 0) {
+          listEl.innerHTML = '<div class="empty">还没有错题，去挑战吧</div>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < arr.length; i++) {
+          var m = arr[i];
+
+          html += '<div class="mistake-card">';
+
+          // 题干 + 类型标签
+          html += '<div class="m-question">' +
+            '<span class="m-type">' + (m.type === 'choice' ? '选择' : (m.type === 'fill' ? '填空' : '配对')) + '</span>' +
+            esc(m.question) + '</div>';
+
+          // 来源 + 时间
+          html += '<div class="m-meta">来源：' + esc(m.source || '') + '　时间：' + formatTime(m.time) + '</div>';
+
+          // 答案对比
+          html += '<div class="m-answer">' +
+            '你的答案：<span class="wrong">' + esc(m.userAnswer) + '</span>' +
+            '　正确答案：<span class="correct">' + esc(m.answer) + '</span>' +
+            '</div>';
+
+          // 选择题展示选项
+          if (m.type === 'choice' && Array.isArray(m.options) && m.options.length > 0) {
+            html += '<div class="m-options">';
+            for (var j = 0; j < m.options.length; j++) {
+              var letter = OPTION_LETTERS[j] || ('X' + j);
+              var cls = 'opt-item';
+              if (letter === m.answer) cls += ' opt-correct';
+              else if (letter === m.userAnswer) cls += ' opt-wrong';
+              html += '<div class="' + cls + '">' + letter + '. ' + esc(m.options[j]) + '</div>';
+            }
+            html += '</div>';
+          }
+
+          // 解析 + 操作
+          html += '<div class="m-analysis" data-ana="' + i + '">' + esc(m.analysis || '暂无解析') + '</div>';
+          html += '<div class="m-actions">' +
+            '<button class="btn btn-sm" data-action="toggle" data-idx="' + i + '">查看解析</button>' +
+            '<button class="btn btn-sm" data-action="delete" data-id="' + esc(m.id) + '" style="color:var(--err);">删除</button>' +
+            '</div>';
+
+          html += '</div>';
+        }
+
+        listEl.innerHTML = html;
+      }
+
+      /* ---------- 单条删除 ---------- */
+      function deleteById(id) {
+        var list = getMistakes().filter(function (m) { return m.id !== id; });
+        setMistakes(list);
+        render();
+      }
+
+      /* ---------- 清空 ---------- */
+      function clearAll() {
+        if (confirm('确定要清空全部错题吗？此操作不可恢复。')) {
+          setMistakes([]);
+          render();
+        }
+      }
+
+      /* ---------- 事件委托 ---------- */
+      listEl.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+        if (action === 'delete') {
+          deleteById(target.getAttribute('data-id'));
+        } else if (action === 'toggle') {
+          var idx = target.getAttribute('data-idx');
+          var ana = listEl.querySelector('[data-ana="' + idx + '"]');
+          if (ana) {
+            var showing = ana.classList.toggle('show');
+            target.textContent = showing ? '收起解析' : '查看解析';
+          }
+        }
+      });
+
+      /* ---------- 筛选 / 排序 ---------- */
+      filterSource.addEventListener('change', render);
+      btnSort.addEventListener('click', function () {
+        sortDesc = !sortDesc;
+        btnSort.textContent = sortDesc ? '时间 ↓' : '时间 ↑';
+        render();
+      });
+
+      btnClear.addEventListener('click', clearAll);
+
+      /* ---------- 初始化 ---------- */
+      render();
+    })();
+  </script>
+</body>
+</html>

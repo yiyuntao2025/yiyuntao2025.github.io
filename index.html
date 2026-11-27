@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIGC 数学闯关</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    /* ============ 父容器布局 ============ */
+    html, body {
+      height: 100%;
+      overflow: hidden; /* 父页面不出现滚动条，内容由 iframe 内部滚动 */
+    }
+
+    /* 顶部固定标题栏 */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      font-family: inherit;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .nav button.active {
+      background: rgba(255, 255, 255, 0.28);
+      font-weight: bold;
+    }
+
+    /* iframe 内容区：flex 撑满标题栏以下空间 */
+    #mainFrame {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: calc(100vh - 56px);
+      border: none;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部标题栏 -->
+  <header class="topbar">
+    <div class="brand">AIGC 数学闯关</div>
+    <nav class="nav" id="nav">
+      <button data-page="level">知识闯关</button>
+      <button data-page="ai-teacher">AI老师</button>
+      <button data-page="quiz">趣味问答</button>
+      <button data-page="timed">计时挑战</button>
+      <button data-page="mistakes">错题本</button>
+      <button data-page="tools">实用工具</button>
+    </nav>
+  </header>
+
+  <!-- 内容区 -->
+  <iframe id="mainFrame" src="pages/home.html" title="主内容区"></iframe>
+
+  <!-- 依赖脚本：配置、公共工具 -->
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // 页面名 → iframe 地址映射
+      var PAGE_MAP = {
+        level: 'pages/level.html',
+        'ai-teacher': 'pages/ai-teacher.html',
+        quiz: 'pages/quiz.html',
+        timed: 'pages/timed.html',
+        mistakes: 'pages/mistakes.html',
+        tools: 'pages/tools.html',
+        home: 'pages/home.html'
+      };
+
+      var iframe = document.getElementById('mainFrame');
+      var navEl = document.getElementById('nav');
+
+      // 切换页面
+      function switchPage(name) {
+        var src = PAGE_MAP[name];
+        if (!src) return;
+        iframe.src = src;
+        // 高亮当前导航按钮
+        var buttons = navEl.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          if (btn.getAttribute('data-page') === name) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+      }
+
+      // 导航按钮点击
+      navEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-page]');
+        if (btn) {
+          switchPage(btn.getAttribute('data-page'));
+        }
+      });
+
+      // 监听子页面 postMessage
+      window.addEventListener('message', function (e) {
+        var msg = e.data;
+        if (!msg || !msg.type) return;
+        if (msg.type === 'navigate') {
+          switchPage(msg.payload);
+        } else if (msg.type === 'wrongAnswer') {
+          // 父页面统一写入错题本（localStorage 'math_mistakes'）
+          addMistake(msg.payload);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

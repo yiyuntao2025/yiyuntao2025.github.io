@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>计时挑战</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    html, body { height: 100%; }
+    .timed-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .timed-title {
+      text-align: center;
+      font-size: 24px;
+      color: var(--brand);
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    /* 倒计时 */
+    .timer {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .timer .t-num {
+      font-size: 48px;
+      font-weight: bold;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer .t-num.warn {
+      color: var(--err);
+      animation: blink 1s infinite;
+    }
+    .timer .t-label { font-size: 14px; color: var(--text-sub); }
+    @keyframes blink {
+      50% { opacity: 0.4; }
+    }
+
+    /* 时长选择 */
+    .duration-list { display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; }
+    .duration-btn {
+      padding: 12px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .duration-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .duration-btn.selected {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .q-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .q-top .progress { flex: 1; }
+    .q-count { font-size: 14px; color: var(--text-sub); white-space: nowrap; }
+    .q-question { font-size: 18px; font-weight: bold; margin-bottom: 20px; line-height: 1.7; }
+    .q-options { margin-bottom: 16px; }
+    .q-fill { display: flex; gap: 10px; margin-bottom: 16px; }
+    .q-fill input { flex: 1; }
+    .q-feedback { margin-bottom: 16px; }
+
+    .center-card { text-align: center; padding: 40px 20px; }
+    .score-big { font-size: 56px; font-weight: bold; color: var(--brand); }
+    .result-row { margin: 10px 0; font-size: 16px; color: var(--text-sub); }
+    .result-actions { margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <div class="timed-wrap">
+    <div id="view"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/question-loader.js"></script>
+  <script src="../questions/timed.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DURATIONS = [60, 120, 180]; // 可选时长（秒）
+
+      var view = document.getElementById('view');
+      var questions = [];
+      var qIndex = 0;
+      var score = 0;
+      var answered = false;
+
+      var duration = 60;      // 当前选择时长
+      var remaining = 60;     // 剩余秒数
+      var timerId = null;     // setInterval 句柄
+
+      var OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      /* ---------- 停止计时 ---------- */
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      /* ---------- 渲染：设置页（选时长） ---------- */
+      function renderSetup() {
+        var html = '<div class="timed-title">计时挑战</div>';
+        html += '<div class="card center-card">' +
+          '<p style="font-size:16px;color:var(--text-sub);margin-bottom:20px;">选择答题时长，倒计时结束自动交卷</p>' +
+          '<div class="duration-list">';
+        for (var i = 0; i < DURATIONS.length; i++) {
+          var d = DURATIONS[i];
+          var cls = (d === duration) ? 'duration-btn selected' : 'duration-btn';
+          html += '<button class="' + cls + '" data-action="set-duration" data-sec="' + d + '">' + d + ' 秒</button>';
+        }
+        html += '</div>' +
+          '<button class="btn btn-primary" data-action="begin">开始挑战</button>' +
+          '</div>';
+        view.innerHTML = html;
+      }
+
+      /* ---------- 开始挑战 ---------- */
+      function begin() {
+        var bank = getBank('timed');
+        // 打乱顺序
+        questions = bank.slice();
+        for (var i = questions.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = questions[i]; questions[i] = questions[j]; questions[j] = tmp;
+        }
+        if (questions.length === 0) {
+          view.innerHTML = '<div class="card">题库为空。</div>';
+          return;
+        }
+        qIndex = 0;
+        score = 0;
+        answered = false;
+        remaining = duration;
+        stopTimer();
+
+        renderQuestion();
+
+        // 启动倒计时
+        timerId = setInterval(function () {
+          remaining--;
+          updateTimer();
+          if (remaining <= 0) {
+            remaining = 0;
+            finish(); // 倒计时结束自动交卷
+          }
+        }, 1000);
+      }
+
+      /* ---------- 更新倒计时显示 ---------- */
+      function updateTimer() {
+        var el = document.getElementById('t-num');
+        if (!el) return;
+        el.textContent = remaining;
+        if (remaining <= 10) {
+          el.classList.add('warn');
+        } else {
+          el.classList.remove('warn');
+        }
+      }
+
+      /* ---------- 渲染：答题 ---------- */
+      function renderQuestion() {
+        var total = questions.length;
+        var q = questions[qIndex];
+        var pct = Math.round((qIndex / total) * 100);
+
+        var html = '<div class="timed-title">计时挑战</div>';
+
+        // 倒计时
+        html += '<div class="timer">' +
+          '<div class="t-num" id="t-num">' + remaining + '</div>' +
+          '<div class="t-label">剩余秒数</div>' +
+          '</div>';
+
+        html += '<div class="q-top">' +
+          '<div class="progress"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
+          '<span class="q-count">' + (qIndex + 1) + ' / ' + total + '</span>' +
+          '</div>';
+        html += '<div class="q-question">' + esc(q.question) + '</div>';
+
+        if (q.type === 'choice') {
+          html += '<div class="q-options">';
+          for (var i = 0; i < q.options.length; i++) {
+            var letter = OPTION_LETTERS[i] || ('X' + i);
+            html += '<button class="option" data-action="option" data-letter="' + letter + '">' +
+              '<strong>' + letter + '.</strong> ' + esc(q.options[i]) + '</button>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="q-fill">' +
+            '<input type="text" id="fill-input" placeholder="请输入答案" autocomplete="off">' +
+            '<button class="btn btn-primary" data-action="submit-fill">提交</button>' +
+            '</div>';
+        }
+
+        html += '<div class="q-feedback" id="q-feedback"></div>';
+
+        view.innerHTML = html;
+        answered = false;
+        updateTimer();
+      }
+
+      /* ---------- 记录错题 ---------- */
+      function recordWrong(q, userAnswer) {
+        reportWrong({
+          question: q.question,
+          options: q.options,
+          answer: q.answer,
+          userAnswer: userAnswer,
+          type: q.type,
+          source: '计时',
+          analysis: q.analysis,
+          time: Date.now()
+        });
+      }
+
+      /* ---------- 判题 + 即时反馈，自动进下一题 ---------- */
+      function judge(q, userAnswer, isCorrect) {
+        if (isCorrect) {
+          score++;
+          document.getElementById('q-feedback').innerHTML = '<div class="feedback-ok">回答正确！</div>';
+        } else {
+          recordWrong(q, userAnswer);
+          document.getElementById('q-feedback').innerHTML =
+            '<div class="feedback-err">回答错误</div>' +
+            '<div class="card" style="margin-top:10px"><strong>解析：</strong>' + esc(q.analysis) + '</div>';
+        }
+        answered = true;
+        setTimeout(function () {
+          qIndex++;
+          if (qIndex >= questions.length || remaining <= 0) {
+            finish();
+          } else {
+            renderQuestion();
+          }
+        }, 700);
+      }
+
+      /* ---------- 结束（自动交卷） ---------- */
+      function finish() {
+        stopTimer();
+        renderResult();
+      }
+
+      /* ---------- 渲染：结果页 ---------- */
+      function renderResult() {
+        var answeredCount = qIndex; // 已答题数（当前下标）
+        if (answeredCount > questions.length) answeredCount = questions.length;
+        var rate = answeredCount > 0 ? Math.round((score / answeredCount) * 100) : 0;
+        var used = duration - remaining;
+
+        view.innerHTML =
+          '<div class="timed-title">挑战结束</div>' +
+          '<div class="card center-card">' +
+            '<div class="score-big">' + score + ' 题</div>' +
+            '<div class="result-row">正确率：' + rate + '%（答对 ' + score + ' / 已答 ' + answeredCount + '）</div>' +
+            '<div class="result-row">用时：' + used + ' 秒</div>' +
+            '<div class="result-actions">' +
+              '<button class="btn" data-action="mistakes">查看错题本</button>' +
+              '<button class="btn btn-primary" data-action="restart">再来一局</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      /* ---------- 事件委托 ---------- */
+      view.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+        var q = questions[qIndex];
+
+        if (action === 'set-duration') {
+          duration = parseInt(target.getAttribute('data-sec'), 10);
+          renderSetup();
+        }
+        else if (action === 'begin') {
+          begin();
+        }
+        else if (action === 'restart') {
+          stopTimer();
+          renderSetup();
+        }
+        else if (action === 'mistakes') {
+          stopTimer();
+          navTo('mistakes');
+        }
+        else if (action === 'option') {
+          if (answered) return;
+          var letter = target.getAttribute('data-letter');
+          var isCorrect = (letter === q.answer);
+          var opts = view.querySelectorAll('.option');
+          for (var i = 0; i < opts.length; i++) {
+            opts[i].disabled = true;
+            var l = opts[i].getAttribute('data-letter');
+            if (l === q.answer) opts[i].classList.add('correct');
+            if (l === letter && !isCorrect) opts[i].classList.add('wrong');
+          }
+          judge(q, letter, isCorrect);
+        }
+        else if (action === 'submit-fill') {
+          if (answered) return;
+          var input = document.getElementById('fill-input');
+          var val = input ? input.value : '';
+          var isCorrect = (normalize(val) === normalize(q.answer));
+          judge(q, val, isCorrect);
+        }
+      });
+
+      /* ---------- 回车提交填空 ---------- */
+      view.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.id === 'fill-input' && !answered) {
+          var q = questions[qIndex];
+          var val = e.target.value;
+          var isCorrect = (normalize(val) === normalize(q.answer));
+          judge(q, val, isCorrect);
+        }
+      });
+
+      /* ---------- 离开页面时停止计时 ---------- */
+      window.addEventListener('beforeunload', stopTimer);
+
+      renderSetup();
+    })();
+  </script>
+</body>
+</html>

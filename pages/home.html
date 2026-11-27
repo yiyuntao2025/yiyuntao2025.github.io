@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <style>
+    html, body { height: 100%; }
+    .home-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+
+    /* ---------- 顶部横幅轮播 ---------- */
+    .banner {
+      position: relative;
+      height: 180px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .banner-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      text-align: center;
+      padding: 0 30px;
+    }
+    .banner-slide.active { opacity: 1; }
+    .banner-slide .b-title { font-size: 28px; font-weight: bold; }
+    .banner-slide .b-sub { font-size: 15px; margin-top: 8px; opacity: 0.9; }
+    .banner-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .banner-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .banner-dot.active { background: #fff; width: 22px; border-radius: 5px; }
+
+    /* ---------- 主内容两栏 ---------- */
+    .home-main {
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .home-left {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+    .home-right {
+      flex: 2;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--brand);
+      margin-bottom: 12px;
+    }
+
+    /* AI 建议区 */
+    .ai-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .ai-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .ai-bubble {
+      max-width: 88%;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 14px;
+    }
+    .ai-bubble.ai {
+      background: var(--brand-light);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+      float: left;
+      clear: both;
+    }
+    .ai-bubble.user {
+      background: var(--brand);
+      color: #fff;
+      border-top-right-radius: 4px;
+      float: right;
+      clear: both;
+    }
+    .ai-box::after { content: ""; display: block; clear: both; }
+    .ai-bubble.hint {
+      background: transparent;
+      color: var(--text-sub);
+      text-align: center;
+      float: none;
+      max-width: 100%;
+    }
+    /* Markdown 渲染内容样式 */
+    .ai-bubble.md { white-space: normal; }
+    .ai-bubble.md h1, .ai-bubble.md h2, .ai-bubble.md h3,
+    .ai-bubble.md h4, .ai-bubble.md h5, .ai-bubble.md h6 {
+      margin: 8px 0 6px;
+      line-height: 1.4;
+      font-weight: bold;
+    }
+    .ai-bubble.md h1 { font-size: 17px; }
+    .ai-bubble.md h2 { font-size: 16px; }
+    .ai-bubble.md h3 { font-size: 15px; }
+    .ai-bubble.md h4, .ai-bubble.md h5, .ai-bubble.md h6 { font-size: 14px; }
+    .ai-bubble.md p { margin: 0 0 8px; }
+    .ai-bubble.md ul, .ai-bubble.md ol { margin: 0 0 8px; padding-left: 22px; }
+    .ai-bubble.md li { margin: 2px 0; }
+    .ai-bubble.md pre {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 10px 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    .ai-bubble.md code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+    }
+    .ai-bubble.md pre code { background: transparent; padding: 0; }
+    .ai-bubble.md a { color: var(--brand); text-decoration: underline; }
+    .ai-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ai-input textarea {
+      flex: 1;
+      resize: none;
+      height: 42px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .ai-input .btn { height: 42px; white-space: nowrap; }
+
+    /* 快捷入口 */
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .entry-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(74, 144, 217, 0.18);
+    }
+    .entry-card .e-icon {
+      width: 46px;
+      height: 46px;
+      line-height: 46px;
+      border-radius: 50%;
+      background: var(--brand-light);
+      color: var(--brand);
+      font-size: 22px;
+      margin: 0 auto 8px;
+      font-weight: bold;
+    }
+    .entry-card .e-name { font-size: 15px; font-weight: bold; color: var(--text); }
+    .entry-card .e-desc { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+    /* 设计理念 */
+    .about-panel {
+      margin-top: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .about-panel .about-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+    .about-panel .about-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.9;
+    }
+    .about-panel .about-text .hl {
+      color: var(--brand);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="home-wrap">
+    <!-- 顶部横幅轮播 -->
+    <div class="banner" id="banner">
+      <div id="banner-slides"></div>
+      <div class="banner-dots" id="banner-dots"></div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="home-main">
+      <!-- 左：AI 练习建议 -->
+      <div class="home-left">
+        <div class="panel-title">AI 练习建议</div>
+        <div class="ai-card">
+          <div class="ai-box" id="ai-box"></div>
+          <div class="ai-input">
+            <textarea id="ai-input" placeholder="继续提问，或输入你的数学问题"></textarea>
+            <button class="btn btn-primary" id="btn-send">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：快捷入口 -->
+      <div class="home-right">
+        <div class="panel-title">快捷入口</div>
+        <div class="entry-grid" id="entry-grid"></div>
+      </div>
+    </div>
+
+    <!-- 设计理念 -->
+    <div class="about-panel">
+      <div class="about-title">设计理念</div>
+      <div class="about-text">
+        针对八年级学生容易混淆的<span class="hl">「算术平方根与平方根」</span>、<span class="hl">「勾股定理逆定理」</span>等核心易错点，
+        专项设计了<span class="hl">知识闯关</span>（逐关递进）与<span class="hl">趣味问答</span>（拖拽配对）两种练习方式，
+        并配合<span class="hl">计时挑战</span>检验熟练度，让易错知识点在反复配对与闯关中得到强化。
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 横幅轮播 ================= */
+
+      var BANNERS = [
+        { page: 'level',   title: '知识闯关',   sub: '逐关递进，通关记录进度',   color: 'linear-gradient(135deg,#4A90D9,#357ABD)' },
+        { page: 'ai-teacher', title: 'AI 老师', sub: '数学问题，随时提问',         color: 'linear-gradient(135deg,#6C8EE4,#4A6ED0)' },
+        { page: 'quiz',    title: '趣味问答',   sub: '拖拽配对，随机抽题',         color: 'linear-gradient(135deg,#5AA9E6,#3B8BD0)' },
+        { page: 'timed',   title: '计时挑战',   sub: '限时答题，争分夺秒',         color: 'linear-gradient(135deg,#3E9BD9,#2E7CBB)' }
+      ];
+
+      var bannerSlides = document.getElementById('banner-slides');
+      var bannerDots = document.getElementById('banner-dots');
+      var bannerIdx = 0;
+      var carouselTimer = null;
+
+      function renderBanner() {
+        var slides = '';
+        var dots = '';
+        for (var i = 0; i < BANNERS.length; i++) {
+          var b = BANNERS[i];
+          slides += '<div class="banner-slide' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '" style="background:' + b.color + '">' +
+            '<div class="b-title">' + esc(b.title) + '</div>' +
+            '<div class="b-sub">' + esc(b.sub) + '</div>' +
+            '</div>';
+          dots += '<span class="banner-dot' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '"></span>';
+        }
+        bannerSlides.innerHTML = slides;
+        bannerDots.innerHTML = dots;
+      }
+
+      function goToSlide(idx) {
+        bannerIdx = idx;
+        var slides = bannerSlides.querySelectorAll('.banner-slide');
+        var dots = bannerDots.querySelectorAll('.banner-dot');
+        for (var i = 0; i < slides.length; i++) {
+          slides[i].classList.toggle('active', i === idx);
+          dots[i].classList.toggle('active', i === idx);
+        }
+      }
+
+      function startCarousel() {
+        carouselTimer = setInterval(function () {
+          goToSlide((bannerIdx + 1) % BANNERS.length);
+        }, 4000);
+      }
+
+      bannerDots.addEventListener('click', function (e) {
+        var dot = e.target.closest('.banner-dot');
+        if (dot) goToSlide(parseInt(dot.getAttribute('data-idx'), 10));
+      });
+
+      bannerSlides.addEventListener('click', function (e) {
+        var slide = e.target.closest('.banner-slide');
+        if (slide) navTo(BANNERS[parseInt(slide.getAttribute('data-idx'), 10)].page);
+      });
+
+      /* ================= 快捷入口 ================= */
+
+      var ENTRIES = [
+        { page: 'level',       icon: '闯', name: '知识闯关', desc: '逐关递进闯关' },
+        { page: 'ai-teacher',  icon: '师', name: 'AI 老师',  desc: '智能答疑' },
+        { page: 'quiz',        icon: '答', name: '趣味问答', desc: '拖拽配对' },
+        { page: 'timed',       icon: '计', name: '计时挑战', desc: '限时冲刺' },
+        { page: 'mistakes',    icon: '错', name: '错题本',   desc: '查漏补缺' },
+        { page: 'tools',       icon: '工', name: '实用工具', desc: '换算计算' }
+      ];
+
+      var entryGrid = document.getElementById('entry-grid');
+
+      function renderEntries() {
+        var html = '';
+        for (var i = 0; i < ENTRIES.length; i++) {
+          var e = ENTRIES[i];
+          html += '<div class="entry-card" data-page="' + esc(e.page) + '">' +
+            '<div class="e-icon">' + esc(e.icon) + '</div>' +
+            '<div class="e-name">' + esc(e.name) + '</div>' +
+            '<div class="e-desc">' + esc(e.desc) + '</div>' +
+            '</div>';
+        }
+        entryGrid.innerHTML = html;
+      }
+
+      entryGrid.addEventListener('click', function (e) {
+        var card = e.target.closest('.entry-card');
+        if (card) navTo(card.getAttribute('data-page'));
+      });
+
+      /* ================= AI 练习建议 ================= */
+
+      var SYSTEM_PROMPT =
+        '你是八年级上册数学的 AI 老师，面向初中生。请根据学生的错题本分析薄弱知识点，' +
+        '给出通俗鼓励的针对性练习建议，并附 2~3 道同类练习题。先讲思路再给步骤，必要时举例；' +
+        '与数学无关的问题礼貌引导回数学学习。';
+
+      var aiBox = document.getElementById('ai-box');
+      var aiInput = document.getElementById('ai-input');
+      var btnSend = document.getElementById('btn-send');
+
+      var messages = []; // 对话历史（不含 system）
+
+      function addBubble(role, text, isMarkdown) {
+        var div = document.createElement('div');
+        div.className = 'ai-bubble ' + role;
+        if (isMarkdown) {
+          div.classList.add('md');
+          div.innerHTML = renderMarkdown(text);
+        } else {
+          div.textContent = text;
+        }
+        aiBox.appendChild(div);
+        aiBox.scrollTop = aiBox.scrollHeight;
+      }
+
+      // 汇总错题本内容
+      function buildMistakeSummary() {
+        var list = getMistakes();
+        if (list.length === 0) return '';
+        var lines = list.map(function (m, i) {
+          return (i + 1) + '. ' + m.question + '（正确答案：' + m.answer + '）';
+        });
+        return lines.join('\n');
+      }
+
+      function callAI(userText) {
+        var key = APP_CONFIG.DEEPSEEK_API_KEY;
+        if (!key || key === 'sk-此处替换' || key.indexOf('此处替换') !== -1) {
+          addBubble('ai', 'AI 老师暂时无法连接，请检查 config.js 中的 API Key。');
+          return;
+        }
+
+        messages.push({ role: 'user', content: userText });
+
+        var loading = document.createElement('div');
+        loading.className = 'ai-bubble ai';
+        loading.textContent = '思考中...';
+        aiBox.appendChild(loading);
+        aiBox.scrollTop = aiBox.scrollHeight;
+
+        var recent = messages.slice(-10); // 最近 5 轮（每轮 user/assistant）
+        var body = {
+          model: APP_CONFIG.DEEPSEEK_MODEL,
+          messages: [{ role: 'system', content: SYSTEM_PROMPT }].concat(recent),
+          stream: false
+        };
+
+        fetch(APP_CONFIG.DEEPSEEK_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + key
+          },
+          body: JSON.stringify(body)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (loading.parentNode) loading.parentNode.removeChild(loading);
+            var content = '';
+            if (data && data.choices && data.choices[0] && data.choices[0].message) {
+              content = data.choices[0].message.content || '';
+            }
+            if (!content) content = '（AI 没有返回内容，请稍后重试）';
+            addBubble('ai', content, true);
+            messages.push({ role: 'assistant', content: content });
+          })
+          .catch(function () {
+            if (loading.parentNode) loading.parentNode.removeChild(loading);
+            addBubble('ai', 'AI 老师暂时无法连接，请检查 API Key 或网络。');
+          });
+      }
+
+      function send() {
+        var text = aiInput.value.trim();
+        if (!text) return;
+        aiInput.value = '';
+        addBubble('user', text);
+        callAI(text);
+      }
+
+      // 初始化：根据错题本生成建议
+      function initAI() {
+        var summary = buildMistakeSummary();
+        if (summary) {
+          addBubble('ai', '我根据你的错题本生成了练习建议：');
+          callAI('以下是我的错题本，请帮我分析薄弱知识点并给出针对性练习建议：\n' + summary);
+        } else {
+          addBubble('hint', '还没有错题，先去闯关或问答挑战吧。有不会的数学题可以直接在下方问我。');
+        }
+      }
+
+      btnSend.addEventListener('click', send);
+      aiInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      });
+
+      /* ================= 初始化 ================= */
+      renderBanner();
+      goToSlide(0);
+      startCarousel();
+      renderEntries();
+      initAI();
+    })();
+  </script>
+</body>
+</html>
