@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8 年级上册数学 · 知识巩固</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    .consolidate-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 24px;
+    }
+    .c-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .c-header h1 {
+      font-size: 26px;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+    .c-header .c-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+    .c-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .c-section h2 {
+      font-size: 19px;
+      color: var(--brand);
+      border-left: 4px solid var(--brand);
+      padding-left: 10px;
+      margin-bottom: 14px;
+    }
+    .c-section h3 {
+      font-size: 16px;
+      color: var(--text);
+      margin: 14px 0 6px;
+    }
+    .c-section p, .c-section li {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--text);
+    }
+    .c-section ul { padding-left: 22px; margin: 6px 0; }
+    .c-formula {
+      display: block;
+      text-align: center;
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--brand-dark);
+      background: var(--brand-light);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 8px 0;
+      font-style: italic;
+    }
+    .c-tip {
+      background: rgba(243, 156, 18, 0.10);
+      border-left: 4px solid var(--warn);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--text);
+      margin: 10px 0;
+    }
+    .c-tip b { color: var(--warn); }
+    .c-example {
+      background: rgba(39, 174, 96, 0.08);
+      border-left: 4px solid var(--ok);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      margin: 10px 0;
+      line-height: 1.9;
+    }
+    .c-example b { color: var(--ok); }
+  </style>
+</head>
+<body>
+
+  <div class="consolidate-wrap">
+    <div class="c-header">
+      <h1>8 年级上册数学 · 知识巩固</h1>
+      <div class="c-sub">聚焦易混淆概念与核心方法，建议配合闯关与配对练习使用</div>
+    </div>
+
+    <!-- 第 1 章 实数 -->
+    <div class="c-section">
+      <h2>一、实数</h2>
+
+      <h3>1. 平方根与算术平方根（易混淆点）</h3>
+      <p>一个正数有两个平方根，它们互为相反数；其中<strong>非负的</strong>那个叫做算术平方根。</p>
+      <span class="c-formula">正数 a 的平方根：±√a　|　算术平方根：√a（仅取非负值）</span>
+      <ul>
+        <li>9 的平方根是 ±3，算术平方根是 3。</li>
+        <li>0 的平方根和算术平方根都是 0。</li>
+        <li><strong>负数没有平方根</strong>（任何实数的平方都不为负）。</li>
+      </ul>
+      <div class="c-tip"><b>易错：</b>「√16 = 4」而不是 ±4；「求 16 的平方根」才是 ±4。</div>
+
+      <h3>2. 立方根</h3>
+      <span class="c-formula">a 的立方根：³√a，任意实数都有且只有一个立方根</span>
+      <ul>
+        <li>8 的立方根是 2；−8 的立方根是 −2（负数有立方根）。</li>
+      </ul>
+
+      <h3>3. 无理数与实数</h3>
+      <p><strong>无理数</strong>：无限不循环小数（如 √2、π）。有理数与无理数统称<strong>实数</strong>。</p>
+      <div class="c-tip"><b>易错：</b>3.14 是有理数（有限小数），π 才是无理数；「22/7」是分数，属于有理数。</div>
+    </div>
+
+    <!-- 第 2 章 二次根式 -->
+    <div class="c-section">
+      <h2>二、二次根式</h2>
+
+      <h3>1. 概念与有意义的条件</h3>
+      <span class="c-formula">√(x+4) 有意义 ⇔ x + 4 ≥ 0，即 x ≥ −4</span>
+      <p>二次根式要求<strong>被开方数 ≥ 0</strong>。</p>
+
+      <h3>2. 化简（最简二次根式）</h3>
+      <p>把被开方数中开得尽方的因数（因式）移到根号外：</p>
+      <span class="c-formula">√(a²b) = a√b　（a ≥ 0，b ≥ 0）</span>
+      <ul>
+        <li>√8 = √(4×2) = 2√2</li>
+        <li>√18 = √(9×2) = 3√2</li>
+        <li>√50 = √(25×2) = 5√2</li>
+      </ul>
+
+      <h3>3. 运算</h3>
+      <span class="c-formula">√a · √b = √(ab)　；　√a / √b = √(a/b)　（b≠0）</span>
+      <p>同类二次根式可以合并：2√3 + 3√3 = 5√3。</p>
+    </div>
+
+    <!-- 第 3 章 一次函数 -->
+    <div class="c-section">
+      <h2>三、一次函数</h2>
+
+      <h3>1. 定义</h3>
+      <span class="c-formula">y = kx + b　（k ≠ 0）</span>
+      <p>当 b = 0 时为<strong>正比例函数</strong> y = kx。</p>
+
+      <h3>2. 图像与性质</h3>
+      <ul>
+        <li><strong>k &gt; 0</strong>：图像从左到右上升，y 随 x 增大而增大。</li>
+        <li><strong>k &lt; 0</strong>：图像从左到右下降，y 随 x 增大而减小。</li>
+        <li><strong>b</strong> 是图像与 y 轴交点的纵坐标。</li>
+      </ul>
+      <div class="c-tip"><b>易错：</b>y = 2x + 3 中 k&gt;0、b&gt;0，图像过一、二、三象限，<strong>不过第四象限</strong>。</div>
+    </div>
+
+    <!-- 第 4 章 全等三角形 -->
+    <div class="c-section">
+      <h2>四、全等三角形</h2>
+
+      <h3>1. 性质</h3>
+      <p>全等三角形的<strong>对应边相等、对应角相等</strong>。</p>
+
+      <h3>2. 判定方法</h3>
+      <ul>
+        <li><strong>SSS</strong>：三边对应相等。</li>
+        <li><strong>SAS</strong>：两边及其夹角对应相等。</li>
+        <li><strong>ASA</strong>：两角及其夹边对应相等。</li>
+        <li><strong>AAS</strong>：两角及其中一角的对边对应相等。</li>
+        <li><strong>HL</strong>（仅直角三角形）：斜边和一条直角边对应相等。</li>
+      </ul>
+      <div class="c-tip"><b>易错：</b>SAS 必须是「两边及其<strong>夹角</strong>」，两边和一条对角（SSA）不能判定全等；HL 只适用于直角三角形。</div>
+    </div>
+
+    <!-- 第 5 章 勾股定理 -->
+    <div class="c-section">
+      <h2>五、勾股定理</h2>
+
+      <h3>1. 勾股定理</h3>
+      <span class="c-formula">直角三角形：a² + b² = c²（c 为斜边）</span>
+      <div class="c-example"><b>例：</b>直角边为 6 和 8，斜边 c = √(6²+8²) = √100 = 10。</div>
+
+      <h3>2. 勾股定理的逆定理（易混淆点）</h3>
+      <p>若三角形三边满足 <strong>a² + b² = c²</strong>，则它是<strong>直角三角形</strong>（c 所对角为直角）。</p>
+      <div class="c-tip"><b>易错：</b>用逆定理判断三角形形状时，要取<strong>最长边</strong>作 c，不能随意把任意一边当斜边。</div>
+
+      <h3>3. 勾股数</h3>
+      <p>满足 a² + b² = c² 的三个<strong>正整数</strong>：如 (3,4,5)、(5,12,13)、(6,8,10)、(7,24,25)。</p>
+    </div>
+
+    <!-- 第 6 章 轴对称与角平分线 -->
+    <div class="c-section">
+      <h2>六、轴对称与角平分线</h2>
+
+      <h3>1. 轴对称图形</h3>
+      <p>沿某条直线对折后能完全重合的图形；这条直线叫<strong>对称轴</strong>。等腰三角形是轴对称图形。</p>
+
+      <h3>2. 角平分线的性质（易混淆点）</h3>
+      <span class="c-formula">角平分线上的点到角两边的距离相等</span>
+      <p>逆命题也成立：到角两边距离相等的点在角的平分线上。</p>
+
+      <h3>3. 等腰三角形的性质</h3>
+      <ul>
+        <li>两腰相等，两底角相等（等边对等角）。</li>
+        <li>顶角平分线、底边上的中线、底边上的高「三线合一」。</li>
+      </ul>
+    </div>
+
+    <div class="c-section">
+      <h2>七、一元二次方程（拓展）</h2>
+      <h3>直接开平方法</h3>
+      <span class="c-formula">x² = a（a ≥ 0）⇒ x = ±√a</span>
+      <div class="c-example"><b>例：</b>x² − 4 = 0 ⇒ x² = 4 ⇒ x = ±2。</div>
+      <div class="c-tip"><b>易错：</b>别漏掉负根；正数有两个平方根，开平方要写「±」。</div>
+    </div>
+
+    <div class="c-header" style="margin-top:10px;">
+      <div class="c-sub">—— 祝学习进步，闯关顺利 ——</div>
+    </div>
+  </div>
+
+</body>
+</html>

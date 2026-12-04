@@ -8,7 +8,7 @@
 
 window.APP_CONFIG = {
   // 这里需要自己填写，在说明文档里有API
-  DEEPSEEK_API_KEY: "sk-你的API Key",
+  DEEPSEEK_API_KEY: "sk-179c50b92de44a72a363e429390740c3",
 
   // DeepSeek 对话补全接口地址
   DEEPSEEK_API_URL: "https://api.deepseek.com/chat/completions",

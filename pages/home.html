@@ -282,6 +282,7 @@
   <script src="../js/config.js"></script>
   <script src="../assets/katex/katex.min.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../assets/consolidate.js"></script>
   <script>
     (function () {
       'use strict';
@@ -349,7 +350,8 @@
         { page: 'quiz',        icon: '答', name: '趣味问答', desc: '拖拽配对' },
         { page: 'timed',       icon: '计', name: '计时挑战', desc: '限时冲刺' },
         { page: 'mistakes',    icon: '错', name: '错题本',   desc: '查漏补缺' },
-        { page: 'tools',       icon: '工', name: '实用工具', desc: '换算计算' }
+        { page: 'tools',       icon: '工', name: '实用工具', desc: '换算计算' },
+        { page: 'consolidate', icon: '复', name: '知识巩固', desc: '复习资料', external: true }
       ];
 
       var entryGrid = document.getElementById('entry-grid');
@@ -358,7 +360,8 @@
         var html = '';
         for (var i = 0; i < ENTRIES.length; i++) {
           var e = ENTRIES[i];
-          html += '<div class="entry-card" data-page="' + esc(e.page) + '">' +
+          html += '<div class="entry-card" data-page="' + esc(e.page) + '"' +
+            (e.external ? ' data-external="1"' : '') + '>' +
             '<div class="e-icon">' + esc(e.icon) + '</div>' +
             '<div class="e-name">' + esc(e.name) + '</div>' +
             '<div class="e-desc">' + esc(e.desc) + '</div>' +
@@ -369,7 +372,14 @@
 
       entryGrid.addEventListener('click', function (e) {
         var card = e.target.closest('.entry-card');
-        if (card) navTo(card.getAttribute('data-page'));
+        if (!card) return;
+        if (card.getAttribute('data-external')) {
+          // 新标签打开复习资料（file 为相对根路径，页面位于 pages/ 下需加 ../）
+          var file = (window.CONSOLIDATE && window.CONSOLIDATE.file) || 'assets/consolidate.html';
+          window.open('../' + file, '_blank');
+        } else {
+          navTo(card.getAttribute('data-page'));
+        }
       });
 
       /* ================= AI 练习建议 ================= */
