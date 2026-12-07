@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>趣味问答</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    html, body { height: 100%; }
+    .quiz-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .quiz-title {
+      text-align: center;
+      font-size: 24px;
+      color: var(--brand);
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .q-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .q-top .progress { flex: 1; }
+    .q-count { font-size: 14px; color: var(--text-sub); white-space: nowrap; }
+    .q-question { font-size: 18px; font-weight: bold; margin-bottom: 20px; line-height: 1.7; }
+    .q-feedback { margin-bottom: 16px; }
+    .q-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    /* 匹配区布局 */
+    .match-area {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    .match-col { flex: 1; }
+    .match-col-title {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    /* 开始/结果页 */
+    .center-card { text-align: center; padding: 40px 20px; }
+    .score-big { font-size: 56px; font-weight: bold; color: var(--brand); }
+    .result-row { margin: 10px 0; font-size: 16px; color: var(--text-sub); }
+    .result-actions { margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-wrap">
+    <div id="view"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/question-loader.js"></script>
+  <script src="../questions/quiz.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var QUIZ_COUNT = 10; // 每局抽题数量
+      var usePointer = ('PointerEvent' in window); // 指针事件特性检测
+
+      var view = document.getElementById('view');
+      var questions = [];
+      var qIndex = 0;
+      var score = 0;
+      var answered = false;
+
+      var pairByLeft = [];   // pairByLeft[l] = 右侧槽下标 r，或 null
+      var selectedL = null;  // 点击降级模式下的选中左项
+
+      // 拖拽状态
+      var dragClone = null;
+      var dragLeftIndex = null;
+
+      /* ---------- 洗牌（Fisher-Yates） ---------- */
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      /* ---------- 随机抽题 ---------- */
+      function pickQuestions() {
+        var bank = getBank('quiz');
+        return shuffle(bank).slice(0, QUIZ_COUNT);
+      }
+
+      /* ---------- 渲染：开始页 ---------- */
+      function renderStart() {
+        view.innerHTML =
+          '<div class="quiz-title">趣味问答</div>' +
+          '<div class="card center-card">' +
+            '<p style="font-size:16px;color:var(--text-sub);margin-bottom:20px;">随机抽取 ' + QUIZ_COUNT + ' 道配对题，把左侧卡片拖到右侧对应的槽里</p>' +
+            '<button class="btn btn-primary" data-action="begin">开始答题</button>' +
+          '</div>';
+      }
+
+      /* ---------- 渲染：答题 ---------- */
+      function renderQuestion() {
+        var total = questions.length;
+        var q = questions[qIndex];
+        var pct = Math.round((qIndex / total) * 100);
+
+        // 重置配对状态
+        pairByLeft = [];
+        for (var i = 0; i < q.left.length; i++) pairByLeft.push(null);
+        selectedL = null;
+
+        var html = '<div class="quiz-title">趣味问答</div>';
+        html += '<div class="q-top">' +
+          '<div class="progress"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
+          '<span class="q-count">' + (qIndex + 1) + ' / ' + total + '</span>' +
+          '</div>';
+        html += '<div class="q-question">' + esc(q.stem) + '</div>';
+        html += '<div id="match-area"></div>';
+        html += '<div class="q-feedback" id="q-feedback"></div>';
+        html += '<div class="q-actions" id="q-actions">' +
+          '<button class="btn btn-primary" data-action="submit">提交本题</button>' +
+          '</div>';
+
+        view.innerHTML = html;
+        answered = false;
+        renderMatchColumns();
+      }
+
+      /* ---------- 渲染匹配左右两列 ---------- */
+      function renderMatchColumns() {
+        var q = questions[qIndex];
+        var area = document.getElementById('match-area');
+        if (!area) return;
+
+        var html = '<div class="match-col">' +
+          '<div class="match-col-title">左侧（拖到右侧对应槽）</div>';
+        for (var i = 0; i < q.left.length; i++) {
+          var used = (pairByLeft[i] !== null && pairByLeft[i] !== undefined);
+          html += '<div class="drag-card' + (used ? ' used' : '') + '" data-l="' + i + '">' +
+            esc(q.left[i]) + '</div>';
+        }
+        html += '</div>';
+
+        html += '<div class="match-col">' +
+          '<div class="match-col-title">右侧（放置槽）</div>';
+        for (var j = 0; j < q.right.length; j++) {
+          var matchedL = -1;
+          for (var k = 0; k < pairByLeft.length; k++) {
+            if (pairByLeft[k] === j) { matchedL = k; break; }
+          }
+          var filled = matchedL >= 0;
+          html += '<div class="drop-slot' + (filled ? ' filled' : '') + '" data-r="' + j + '">' +
+            '<span class="slot-right">' + esc(q.right[j]) + '</span>' +
+            '<span class="slot-matched">' + (filled ? esc(q.left[matchedL]) : '') + '</span>' +
+            '</div>';
+        }
+        html += '</div>';
+
+        area.innerHTML = html;
+      }
+
+      /* ---------- 建立配对 ---------- */
+      function assignPair(l, r) {
+        // 若右侧槽已被其它左项占用，先解除
+        for (var i = 0; i < pairByLeft.length; i++) {
+          if (i !== l && pairByLeft[i] === r) pairByLeft[i] = null;
+        }
+        pairByLeft[l] = r;
+        renderMatchColumns();
+      }
+
+      /* ---------- 记录错题 ---------- */
+      function recordWrong(q, userPairs) {
+        var correctText = q.pairs.map(function (p) {
+          return q.left[p.l] + ' → ' + q.right[p.r];
+        }).join('；');
+        var userText = userPairs.map(function (p) {
+          return q.left[p.l] + ' → ' + q.right[p.r];
+        }).join('；');
+
+        reportWrong({
+          question: q.stem,
+          type: 'match',
+          source: '问答',
+          stem: q.stem,
+          correctPairs: correctText,
+          userPairs: userText,
+          answer: correctText,
+          userAnswer: userText,
+          analysis: q.explanation,
+          time: Date.now()
+        });
+      }
+
+      /* ---------- 给槽打上对错标记 ---------- */
+      function markSlots(userPairs, q, allCorrect) {
+        // 按内容判定：右侧相同文本的项交换位置也视为正确
+        var correctValue = {};
+        q.pairs.forEach(function (p) { correctValue[p.l] = q.right[p.r]; });
+        userPairs.forEach(function (p) {
+          var slot = document.querySelector('.drop-slot[data-r="' + p.r + '"]');
+          if (!slot) return;
+          var ok = (q.right[p.r] === correctValue[p.l]);
+          slot.classList.add(allCorrect || ok ? 'match-ok' : 'match-err');
+        });
+      }
+
+      /* ---------- 提交判定 ---------- */
+      function onSubmit() {
+        if (answered) return;
+        var q = questions[qIndex];
+
+        var userPairs = [];
+        for (var l = 0; l < pairByLeft.length; l++) {
+          if (pairByLeft[l] !== null && pairByLeft[l] !== undefined) {
+            userPairs.push({ l: l, r: pairByLeft[l] });
+          }
+        }
+
+        if (userPairs.length < q.left.length) {
+          document.getElementById('q-feedback').innerHTML =
+            '<div class="feedback-err">请完成所有配对后再提交</div>';
+          return;
+        }
+
+        var correct = checkMatch(q, userPairs);
+        var fb = document.getElementById('q-feedback');
+        var actions = document.getElementById('q-actions');
+
+        if (correct) {
+          score++;
+          fb.innerHTML =
+            '<div class="feedback-ok">全部配对正确！</div>' +
+            '<div class="card" style="margin-top:10px"><strong>解析：</strong>' + esc(q.explanation) + '</div>';
+          markSlots(userPairs, q, true);
+          actions.innerHTML = '';
+          answered = true;
+          setTimeout(next, 1200);
+        } else {
+          recordWrong(q, userPairs);
+          fb.innerHTML =
+            '<div class="feedback-err">存在配对错误，正确配对见下方解析</div>' +
+            '<div class="card" style="margin-top:10px"><strong>解析：</strong>' + esc(q.explanation) + '</div>';
+          markSlots(userPairs, q, false);
+          actions.innerHTML =
+            '<button class="btn" data-action="retry">再试一次</button>' +
+            '<button class="btn" data-action="skip">跳过</button>';
+          answered = true;
+        }
+      }
+
+      /* ---------- 下一题 / 结果 ---------- */
+      function next() {
+        qIndex++;
+        if (qIndex >= questions.length) {
+          renderResult();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      /* ---------- 再试一次 ---------- */
+      function retry() {
+        renderQuestion();
+      }
+
+      /* ---------- 渲染：结果页 ---------- */
+      function renderResult() {
+        var total = questions.length;
+        var rate = total > 0 ? Math.round((score / total) * 100) : 0;
+        view.innerHTML =
+          '<div class="quiz-title">答题结果</div>' +
+          '<div class="card center-card">' +
+            '<div class="score-big">' + score + ' / ' + total + '</div>' +
+            '<div class="result-row">正确率：' + rate + '%</div>' +
+            '<div class="result-actions">' +
+              '<button class="btn" data-action="mistakes">查看错题本</button>' +
+              '<button class="btn btn-primary" data-action="restart">再来一局</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      /* ================= 拖拽（指针事件） ================= */
+
+      function startDrag(l, x, y, card) {
+        dragLeftIndex = l;
+        var clone = card.cloneNode(true);
+        clone.classList.add('dragging');
+        clone.classList.remove('used', 'selected', 'dragging-source');
+        clone.style.position = 'fixed';
+        clone.style.left = x + 'px';
+        clone.style.top = y + 'px';
+        clone.style.width = card.offsetWidth + 'px';
+        clone.style.margin = '0';
+        clone.style.zIndex = '9999';
+        document.body.appendChild(clone);
+        dragClone = clone;
+        card.classList.add('dragging-source');
+
+        document.addEventListener('pointermove', onPointerMove);
+        document.addEventListener('pointerup', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!dragClone) return;
+        dragClone.style.left = e.clientX + 'px';
+        dragClone.style.top = e.clientY + 'px';
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var slot = el ? el.closest('.drop-slot') : null;
+        var slots = document.querySelectorAll('.drop-slot');
+        for (var i = 0; i < slots.length; i++) {
+          slots[i].classList.toggle('drag-over', slots[i] === slot);
+        }
+      }
+
+      function onPointerUp(e) {
+        document.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('pointerup', onPointerUp);
+        var slots = document.querySelectorAll('.drop-slot');
+        for (var i = 0; i < slots.length; i++) slots[i].classList.remove('drag-over');
+        if (dragClone) { dragClone.remove(); dragClone = null; }
+        var cards = document.querySelectorAll('.drag-card');
+        for (var j = 0; j < cards.length; j++) cards[j].classList.remove('dragging-source');
+
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var slot = el ? el.closest('.drop-slot') : null;
+        if (slot && dragLeftIndex !== null) {
+          var r = parseInt(slot.getAttribute('data-r'), 10);
+          assignPair(dragLeftIndex, r);
+        }
+        dragLeftIndex = null;
+      }
+
+      /* ---------- 事件委托 ---------- */
+      view.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (target) {
+          var action = target.getAttribute('data-action');
+          if (action === 'begin' || action === 'restart') {
+            questions = pickQuestions();
+            if (questions.length === 0) {
+              view.innerHTML = '<div class="card">题库为空。</div>';
+              return;
+            }
+            qIndex = 0;
+            score = 0;
+            answered = false;
+            renderQuestion();
+          }
+          else if (action === 'submit') { onSubmit(); }
+          else if (action === 'retry') { retry(); }
+          else if (action === 'skip') { next(); }
+          else if (action === 'mistakes') { navTo('mistakes'); }
+          return;
+        }
+
+        // 点击降级模式（不支持指针事件时）
+        if (usePointer || answered) return;
+        var card = e.target.closest('.drag-card');
+        var slot = e.target.closest('.drop-slot');
+        if (card) {
+          var l = parseInt(card.getAttribute('data-l'), 10);
+          selectedL = (selectedL === l) ? null : l;
+          highlightSelected();
+        } else if (slot) {
+          if (selectedL !== null) {
+            var r = parseInt(slot.getAttribute('data-r'), 10);
+            assignPair(selectedL, r);
+            selectedL = null;
+            highlightSelected();
+          }
+        }
+      });
+
+      /* ---------- 指针事件（拖拽） ---------- */
+      if (usePointer) {
+        view.addEventListener('pointerdown', function (e) {
+          if (answered) return;
+          var card = e.target.closest('.drag-card');
+          if (!card) return;
+          e.preventDefault();
+          var l = parseInt(card.getAttribute('data-l'), 10);
+          startDrag(l, e.clientX, e.clientY, card);
+        });
+      }
+
+      function highlightSelected() {
+        var cards = document.querySelectorAll('.drag-card');
+        for (var i = 0; i < cards.length; i++) {
+          var l = parseInt(cards[i].getAttribute('data-l'), 10);
+          cards[i].classList.toggle('selected', l === selectedL);
+        }
+      }
+
+      renderStart();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识闯关</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    /* ---------- 页面布局 ---------- */
+    html, body { height: 100%; }
+    .level-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* 关卡选择 */
+    .level-title {
+      text-align: center;
+      font-size: 24px;
+      color: var(--brand);
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .level-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .level-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(74, 144, 217, 0.18);
+    }
+    .level-card .l-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .level-card .l-status {
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .level-card .l-status.passed { color: var(--ok); }
+    .level-card .l-status.todo { color: var(--text-sub); }
+
+    /* 总结横幅 */
+    .summary-banner {
+      text-align: center;
+      padding: 18px;
+      margin-bottom: 20px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* 答题区 */
+    .q-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .q-top .progress { flex: 1; }
+    .q-count { font-size: 14px; color: var(--text-sub); white-space: nowrap; }
+    .q-question {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+    .q-options { margin-bottom: 16px; }
+    .q-fill {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .q-fill input { flex: 1; }
+    .q-feedback { margin-bottom: 16px; }
+    .q-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* 通关动画覆盖层 */
+    .celebration {
+      position: fixed;
+      inset: 0;
+      top: 56px;
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      animation: fadeIn 0.4s ease;
+    }
+    .celebration .tick {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: var(--ok);
+      color: #fff;
+      font-size: 52px;
+      line-height: 90px;
+      text-align: center;
+      animation: popIn 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    .celebration .msg {
+      margin-top: 20px;
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--ok);
+    }
+    .celebration .sub {
+      margin-top: 8px;
+      font-size: 15px;
+      color: var(--text-sub);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="level-wrap">
+    <div id="view"></div>
+  </div>
+
+  <!-- 依赖脚本 -->
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/question-loader.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- 关卡配置（占位，后期可改） ---------- */
+      var LEVELS = [
+        { id: 'level1',  title: '第1关 · 平方根与立方根' },
+        { id: 'level2',  title: '第2关 · 实数' },
+        { id: 'level3',  title: '第3关 · 二次根式及其性质' },
+        { id: 'level4',  title: '第4关 · 二次根式的运算' },
+        { id: 'level5',  title: '第5关 · 一元二次方程的概念' },
+        { id: 'level6',  title: '第6关 · 一元二次方程的解法' },
+        { id: 'level7',  title: '第7关 · 一元二次方程的判别式' },
+        { id: 'level8',  title: '第8关 · 根与系数的关系' },
+        { id: 'level9',  title: '第9关 · 一元二次方程的应用' },
+        { id: 'level10', title: '第10关 · 直角三角形' },
+        { id: 'level11', title: '第11关 · 角平分线' },
+        { id: 'level12', title: '第12关 · 勾股定理' }
+      ];
+
+      /* ---------- 状态 ---------- */
+      var view = document.getElementById('view');
+      var currentLevelId = null;
+      var currentTitle = '';
+      var questions = [];     // 当前关卡题目列表
+      var qIndex = 0;         // 当前题下标
+      var perfect = true;     // 是否全程无错（用于判定通关）
+      var answered = false;   // 当前题是否已答（锁定）
+
+      var OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      /* ---------- 渲染：关卡选择页 ---------- */
+      function renderSelect() {
+        var progress = getProgress();
+        var allPassed = LEVELS.every(function (lv) {
+          return progress[lv.id] && progress[lv.id].passed;
+        });
+
+        var html = '<div class="level-title">选择关卡，开始闯关</div>';
+
+        // 全部通关总结
+        if (allPassed) {
+          html += '<div class="summary-banner">恭喜你通关全部关卡！</div>';
+        }
+
+        html += '<div class="level-grid">';
+        for (var i = 0; i < LEVELS.length; i++) {
+          var lv = LEVELS[i];
+          var passed = progress[lv.id] && progress[lv.id].passed;
+          var statusCls = passed ? 'passed' : 'todo';
+          var statusText = passed ? '✓ 已通过 · 重玩' : '挑战';
+          html +=
+            '<div class="level-card" data-action="start" data-id="' + esc(lv.id) + '" data-title="' + esc(lv.title) + '">' +
+              '<div class="l-name">' + esc(lv.title) + '</div>' +
+              '<div class="l-status ' + statusCls + '">' + statusText + '</div>' +
+              '<button class="btn btn-primary btn-sm">进入</button>' +
+            '</div>';
+        }
+        html += '</div>';
+
+        view.innerHTML = html;
+      }
+
+      /* ---------- 动态加载题库脚本 ---------- */
+      function loadBank(id, callback) {
+        var script = document.createElement('script');
+        script.src = '../questions/' + id + '.js';
+        script.onload = function () {
+          callback(getBank(id));
+        };
+        script.onerror = function () {
+          callback([]);
+        };
+        document.head.appendChild(script);
+      }
+
+      /* ---------- 开始关卡 ---------- */
+      function startLevel(id, title) {
+        currentLevelId = id;
+        currentTitle = title;
+        qIndex = 0;
+        perfect = true;
+        answered = false;
+        questions = [];
+
+        loadBank(id, function (bank) {
+          questions = bank;
+          if (!questions || questions.length === 0) {
+            view.innerHTML = '<div class="card">题库加载失败或为空。</div>';
+            return;
+          }
+          renderPlay();
+        });
+      }
+
+      /* ---------- 渲染：答题区 ---------- */
+      function renderPlay() {
+        var total = questions.length;
+        var q = questions[qIndex];
+        var pct = Math.round(((qIndex) / total) * 100);
+
+        var html = '';
+        // 顶部进度
+        html += '<div class="q-top">' +
+          '<div class="progress"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
+          '<span class="q-count">' + (qIndex + 1) + ' / ' + total + '</span>' +
+          '</div>';
+
+        // 题干
+        html += '<div class="q-question">' + esc(q.question) + '</div>';
+
+        // 选择 / 填空
+        if (q.type === 'choice') {
+          html += '<div class="q-options">';
+          for (var i = 0; i < q.options.length; i++) {
+            var letter = OPTION_LETTERS[i] || ('X' + i);
+            html += '<button class="option" data-action="option" data-letter="' + letter + '">' +
+              '<strong>' + letter + '.</strong> ' + esc(q.options[i]) +
+              '</button>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="q-fill">' +
+            '<input type="text" id="fill-input" placeholder="请输入答案" autocomplete="off">' +
+            '<button class="btn btn-primary" data-action="submit-fill">提交</button>' +
+            '</div>';
+        }
+
+        // 反馈区 + 操作区
+        html += '<div class="q-feedback" id="q-feedback"></div>';
+        html += '<div class="q-actions" id="q-actions"></div>';
+
+        view.innerHTML = html;
+        answered = false;
+      }
+
+      /* ---------- 记录错题 ---------- */
+      function recordWrong(q, userAnswer) {
+        reportWrong({
+          question: q.question,
+          options: q.options,
+          answer: q.answer,
+          userAnswer: userAnswer,
+          type: q.type,
+          source: '闯关',
+          analysis: q.analysis,
+          time: Date.now()
+        });
+        perfect = false;
+      }
+
+      /* ---------- 显示解析与操作 ---------- */
+      function showFeedback(q, isCorrect, userAnswer) {
+        var fb = document.getElementById('q-feedback');
+        var actions = document.getElementById('q-actions');
+
+        if (isCorrect) {
+          fb.innerHTML = '<div class="feedback-ok">回答正确！</div>';
+          actions.innerHTML = '';
+          answered = true;
+          // 自动进入下一题
+          setTimeout(function () { nextQuestion(); }, 800);
+          return;
+        }
+
+        // 答错：显示解析 + 再试/跳过
+        fb.innerHTML =
+          '<div class="feedback-err">回答错误</div>' +
+          '<div class="card" style="margin-top:10px"><strong>解析：</strong>' + esc(q.analysis) + '</div>';
+        actions.innerHTML =
+          '<button class="btn" data-action="retry">再试一次</button>' +
+          '<button class="btn" data-action="skip">跳过</button>';
+        answered = true;
+      }
+
+      /* ---------- 下一题 / 结束 ---------- */
+      function nextQuestion() {
+        qIndex++;
+        if (qIndex >= questions.length) {
+          finishLevel();
+        } else {
+          renderPlay();
+        }
+      }
+
+      /* ---------- 关卡结束 ---------- */
+      function finishLevel() {
+        if (perfect) {
+          // 全对：记录通关
+          var progress = getProgress();
+          progress[currentLevelId] = { passed: true, time: Date.now() };
+          setProgress(progress);
+          showCelebration();
+        } else {
+          // 未全对：返回选择页
+          renderSelect();
+        }
+      }
+
+      /* ---------- 通关动画 ---------- */
+      function showCelebration() {
+        var overlay = document.createElement('div');
+        overlay.className = 'celebration';
+        overlay.innerHTML =
+          '<div class="tick">✓</div>' +
+          '<div class="msg">闯关成功！</div>' +
+          '<div class="sub">' + esc(currentTitle) + ' 已通过</div>';
+        document.body.appendChild(overlay);
+
+        // 2 秒后移除动画，返回选择页
+        setTimeout(function () {
+          if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          renderSelect();
+        }, 2000);
+      }
+
+      /* ---------- 事件委托 ---------- */
+      view.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+        var q = questions[qIndex];
+
+        if (action === 'start') {
+          var id = target.getAttribute('data-id');
+          var title = target.getAttribute('data-title');
+          startLevel(id, title);
+        }
+        else if (action === 'option') {
+          if (answered) return;
+          var letter = target.getAttribute('data-letter');
+          var isCorrect = (letter === q.answer);
+          // 高亮正确/错误选项
+          var opts = view.querySelectorAll('.option');
+          for (var i = 0; i < opts.length; i++) {
+            opts[i].disabled = true;
+            var l = opts[i].getAttribute('data-letter');
+            if (l === q.answer) opts[i].classList.add('correct');
+            if (l === letter && !isCorrect) opts[i].classList.add('wrong');
+          }
+          if (!isCorrect) recordWrong(q, letter);
+          showFeedback(q, isCorrect, letter);
+        }
+        else if (action === 'submit-fill') {
+          if (answered) return;
+          var input = document.getElementById('fill-input');
+          var val = input ? input.value : '';
+          var isCorrect = (normalize(val) === normalize(q.answer));
+          if (!isCorrect) recordWrong(q, val);
+          showFeedback(q, isCorrect, val);
+        }
+        else if (action === 'retry') {
+          // 重新作答当前题
+          answered = false;
+          if (q.type === 'fill') {
+            renderPlay(); // 填空重新渲染输入框
+          } else {
+            // 选择题重新启用选项
+            var opts = view.querySelectorAll('.option');
+            for (var j = 0; j < opts.length; j++) {
+              opts[j].disabled = false;
+              opts[j].classList.remove('correct', 'wrong');
+            }
+            document.getElementById('q-feedback').innerHTML = '';
+            document.getElementById('q-actions').innerHTML = '';
+            answered = false;
+          }
+        }
+        else if (action === 'skip') {
+          // 跳过（已记录错题），进入下一题
+          nextQuestion();
+        }
+      });
+
+      /* ---------- 回车提交填空 ---------- */
+      view.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var t = e.target;
+          if (t && t.id === 'fill-input' && !answered) {
+            var q = questions[qIndex];
+            var val = t.value;
+            var isCorrect = (normalize(val) === normalize(q.answer));
+            if (!isCorrect) recordWrong(q, val);
+            showFeedback(q, isCorrect, val);
+          }
+        }
+      });
+
+      /* ---------- 初始化 ---------- */
+      renderSelect();
+    })();
+  </script>
+</body>
+</html>

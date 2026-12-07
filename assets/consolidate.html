@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上海八年级上册数学 · 核心知识点</title>
+<style>
+  :root{
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --blue:#1e5fa8;
+    --blue-light:#e8f0fb;
+    --green:#1f7a5c;
+    --green-light:#e6f4ee;
+    --orange:#b45309;
+    --orange-light:#fef3e2;
+    --purple:#6d28d9;
+    --purple-light:#f1ebff;
+    --radius:14px;
+    --shadow:0 4px 18px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    background:
+      radial-gradient(circle at 10% 0%, #e8f0fb 0%, transparent 40%),
+      radial-gradient(circle at 90% 10%, #f1ebff 0%, transparent 35%),
+      var(--bg);
+    font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    color:var(--ink);
+    line-height:1.75;
+    font-size:16px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+
+  /* 页头 */
+  header{
+    text-align:center;
+    padding:36px 20px 28px;
+    background:linear-gradient(135deg,#1e5fa8,#3b82c4 60%,#6d28d9);
+    color:#fff;
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(30,95,168,.28);
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"∑  √  π  △";
+    position:absolute;
+    right:-8px;bottom:-18px;
+    font-size:88px;
+    opacity:.10;
+    letter-spacing:6px;
+    font-family:Georgia,serif;
+  }
+  header h1{
+    margin:0;
+    font-size:clamp(22px,4vw,32px);
+    letter-spacing:2px;
+    font-weight:700;
+  }
+  header p{
+    margin:10px 0 0;
+    font-size:14px;
+    opacity:.88;
+    letter-spacing:1px;
+  }
+
+  /* 章 */
+  .chapter{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin-bottom:26px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .chapter-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:18px 22px;
+    background:linear-gradient(90deg,var(--blue-light),#fff);
+    border-bottom:1px solid var(--line);
+  }
+  .chapter-head .num{
+    flex:0 0 auto;
+    width:44px;height:44px;
+    border-radius:12px;
+    background:var(--blue);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;
+    font-family:Georgia,serif;
+    box-shadow:0 4px 10px rgba(30,95,168,.3);
+  }
+  .chapter-head h2{
+    margin:0;
+    font-size:20px;
+    color:var(--blue);
+    letter-spacing:1px;
+  }
+  .chapter-head .sub{
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--muted);
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+    letter-spacing:.5px;
+  }
+  .chapter-body{padding:8px 22px 22px;}
+
+  /* 节 */
+  .section{margin-top:18px;}
+  .section-title{
+    display:inline-block;
+    font-size:17px;
+    font-weight:700;
+    color:var(--ink);
+    padding-left:12px;
+    border-left:4px solid var(--blue);
+    margin:6px 0 10px;
+    letter-spacing:.5px;
+  }
+  .section-title.green{border-left-color:var(--green);}
+  .section-title.orange{border-left-color:var(--orange);}
+  .section-title.purple{border-left-color:var(--purple);}
+
+  /* 定义卡 */
+  .def{
+    background:var(--blue-light);
+    border-left:4px solid var(--blue);
+    padding:12px 16px;
+    border-radius:0 10px 10px 0;
+    margin:10px 0;
+    font-size:15.5px;
+  }
+  .def.green{background:var(--green-light);border-left-color:var(--green);}
+  .def.orange{background:var(--orange-light);border-left-color:var(--orange);}
+  .def.purple{background:var(--purple-light);border-left-color:var(--purple);}
+  .def strong{color:var(--blue);}
+  .def.green strong{color:var(--green);}
+  .def.orange strong{color:var(--orange);}
+  .def.purple strong{color:var(--purple);}
+
+  /* 性质列表 */
+  .props{
+    display:grid;
+    gap:8px;
+    margin:10px 0;
+  }
+  .prop{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:#fafbfc;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 14px;
+    font-size:15px;
+  }
+  .prop .dot{
+    flex:0 0 auto;
+    width:8px;height:8px;
+    margin-top:9px;
+    border-radius:50%;
+    background:var(--green);
+  }
+  .prop.orange .dot{background:var(--orange);}
+  .prop.purple .dot{background:var(--purple);}
+
+  /* 例题 */
+  .example{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    margin:12px 0;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
+  }
+  .example .tag{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 16px;
+    background:#f8fafc;
+    border-bottom:1px dashed var(--line);
+    font-weight:700;
+    color:var(--orange);
+    font-size:15px;
+  }
+  .example .tag::before{
+    content:"例";
+    display:inline-flex;
+    align-items:center;justify-content:center;
+    width:22px;height:22px;
+    border-radius:6px;
+    background:var(--orange);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+  }
+  .example .body{padding:12px 18px 14px;}
+  .example .q{margin:4px 0 10px;}
+  .example .solution{
+    background:linear-gradient(90deg,#f0fdf7,#fafffc);
+    border-left:3px solid var(--green);
+    border-radius:0 8px 8px 0;
+    padding:10px 14px;
+    font-size:15px;
+    color:#134e3a;
+  }
+  .example .solution .label{
+    font-weight:700;
+    color:var(--green);
+    margin-right:6px;
+  }
+
+  /* 数学公式样式 */
+  .math{
+    font-family:"Cambria Math","Times New Roman",Georgia,serif;
+    font-style:italic;
+  }
+  .formula{
+    display:block;
+    text-align:center;
+    font-family:"Cambria Math","Times New Roman",Georgia,serif;
+    font-size:17px;
+    padding:10px 6px;
+    background:#f8fafc;
+    border-radius:8px;
+    margin:8px 0;
+    border:1px dashed var(--line);
+    letter-spacing:.5px;
+  }
+  .sqrt{
+    border-top:1px solid currentColor;
+    padding:0 2px;
+    font-style:normal;
+  }
+
+  /* 目录型内容 */
+  .toc{
+    display:grid;
+    gap:8px;
+    margin-top:8px;
+  }
+  .toc-item{
+    display:flex;
+    gap:10px;
+    padding:9px 14px;
+    background:#fafbfc;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:15px;
+  }
+  .toc-item .code{
+    flex:0 0 auto;
+    font-weight:700;
+    color:var(--purple);
+    font-family:Georgia,serif;
+    min-width:52px;
+  }
+  .toc-item .desc{color:var(--muted);font-size:14px;}
+
+  /* 速记表 */
+  .table-wrap{overflow-x:auto;margin-top:10px;}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14.5px;
+    min-width:520px;
+  }
+  th,td{
+    border:1px solid var(--line);
+    padding:10px 12px;
+    text-align:left;
+  }
+  th{
+    background:linear-gradient(90deg,var(--blue-light),#f8fbff);
+    color:var(--blue);
+    font-weight:700;
+  }
+  tr:nth-child(even) td{background:#fafbfc;}
+
+  /* 页脚 */
+  footer{
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:8px;
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+  }
+
+  @media (max-width:560px){
+    body{padding:18px 10px 48px;}
+    .chapter-body{padding:6px 14px 18px;}
+    .chapter-head{padding:14px 16px;gap:10px;}
+    .chapter-head .num{width:38px;height:38px;font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>八年级上册数学 · 核心知识点</h1>
+    <p>第19章 实数 · 第20章 二次根式 · 第21章 一元二次方程 · 第22章 直角三角形</p>
+  </header>
+
+  <!-- ========== 第19章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">19</div>
+      <div>
+        <h2>实数</h2>
+        <p class="sub">平方根 · 立方根 · 无理数 · 实数与数轴</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <div class="section-title">19.1 平方根与立方根</div>
+
+        <div class="def">
+          <strong>算术平方根：</strong>如果一个正数 <span class="math">x</span> 的平方等于 <span class="math">a</span>，即 <span class="math">x² = a</span>，那么这个正数 <span class="math">x</span> 叫作 <span class="math">a</span> 的算术平方根，记为 <span class="math">√<span class="sqrt">a</span></span>，读作“根号 <span class="math">a</span>”。<span class="math">a</span> 叫作被开方数。规定 <span class="math">√<span class="sqrt">0</span> = 0</span>。
+        </div>
+
+        <div class="example">
+          <div class="tag">例1</div>
+          <div class="body">
+            <div class="q">求下列各数的算术平方根：(1) 64；(2) 121；(3) 9/25；(4) 100/81。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) 因为 8² = 64，所以 64 的算术平方根是 8，即 √<span class="sqrt">64</span> = 8。<br>
+              (2) 因为 11² = 121，所以 121 的算术平方根是 11，即 √<span class="sqrt">121</span> = 11。<br>
+              (3) 因为 (3/5)² = 9/25，所以 9/25 的算术平方根是 3/5，即 √<span class="sqrt">9/25</span> = 3/5。<br>
+              (4) 因为 (10/9)² = 100/81，所以 100/81 的算术平方根是 10/9，即 √<span class="sqrt">100/81</span> = 10/9。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例2</div>
+          <div class="body">
+            <div class="q">化简：(1) √<span class="sqrt">49</span>；(2) √<span class="sqrt">1/16</span>；(3) √<span class="sqrt">2¼</span>；(4) √<span class="sqrt">13²</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">49</span> = 7；<br>
+              (2) √<span class="sqrt">1/16</span> = 1/4；<br>
+              (3) √<span class="sqrt">2¼</span> = √<span class="sqrt">9/4</span> = 3/2；<br>
+              (4) √<span class="sqrt">13²</span> = 13。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例3</div>
+          <div class="body">
+            <div class="q">化简：(1) √<span class="sqrt">4</span>；(2) √<span class="sqrt">400</span>；(3) √<span class="sqrt">40000</span>；(4) √<span class="sqrt">4000000</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">4</span> = 2；<br>
+              (2) √<span class="sqrt">400</span> = 20；<br>
+              (3) √<span class="sqrt">40000</span> = 200；<br>
+              (4) √<span class="sqrt">4000000</span> = 2000。
+            </div>
+          </div>
+        </div>
+
+        <div class="props">
+          <div class="prop"><span class="dot"></span><div>被开方数的小数点向右或向左移动两位，它的算术平方根的小数点相应地向右或向左移动一位。</div></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例4</div>
+          <div class="body">
+            <div class="q">化简：(1) √<span class="sqrt">25</span>；(2) √<span class="sqrt">0.25</span>；(3) √<span class="sqrt">0.0025</span>；(4) √<span class="sqrt">0.000025</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">25</span> = 5；<br>
+              (2) √<span class="sqrt">0.25</span> = 0.5；<br>
+              (3) √<span class="sqrt">0.0025</span> = 0.05；<br>
+              (4) √<span class="sqrt">0.000025</span> = 0.005。
+            </div>
+          </div>
+        </div>
+
+        <div class="def green">
+          <strong>平方根：</strong>如果一个数 <span class="math">x</span> 的平方等于 <span class="math">a</span>，即 <span class="math">x² = a</span>，那么这个数 <span class="math">x</span> 叫作 <span class="math">a</span> 的平方根（二次方根）。求一个数 <span class="math">a</span> 的平方根的运算叫作开平方。
+        </div>
+
+        <div class="props">
+          <div class="prop"><span class="dot"></span><div>正数有两个平方根，它们互为相反数；</div></div>
+          <div class="prop"><span class="dot"></span><div>0 的平方根是 0；</div></div>
+          <div class="prop"><span class="dot"></span><div>负数没有平方根。</div></div>
+        </div>
+
+        <div class="formula">正数 a 的两个平方根表示为 ±√<span class="sqrt">a</span></div>
+
+        <div class="example">
+          <div class="tag">例5</div>
+          <div class="body">
+            <div class="q">求下列各数的平方根：(1) 4；(2) 0.16；(3) 9/25。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) 因为 2² = 4，(-2)² = 4，所以 4 的平方根是 ±2；<br>
+              (2) 因为 0.4² = 0.16，(-0.4)² = 0.16，所以 0.16 的平方根是 ±0.4；<br>
+              (3) 因为 (3/5)² = 9/25，(-3/5)² = 9/25，所以 9/25 的平方根是 ±3/5。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例6</div>
+          <div class="body">
+            <div class="q">化简：(1) √<span class="sqrt">225</span>；(2) -√<span class="sqrt">0.49</span>；(3) ±√<span class="sqrt">1/81</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">225</span> = 15；<br>
+              (2) -√<span class="sqrt">0.49</span> = -0.7；<br>
+              (3) ±√<span class="sqrt">1/81</span> = ±1/9。
+            </div>
+          </div>
+        </div>
+
+        <div class="def orange">
+          <strong>立方根：</strong>如果一个数 <span class="math">x</span> 的立方等于 <span class="math">a</span>，即 <span class="math">x³ = a</span>，那么这个数 <span class="math">x</span> 叫作 <span class="math">a</span> 的立方根（三次方根），记为 <span class="math">∛<span class="sqrt">a</span></span>。求一个数 <span class="math">a</span> 的立方根的运算叫作开立方。
+        </div>
+
+        <div class="props">
+          <div class="prop orange"><span class="dot"></span><div>正数的立方根是正数；</div></div>
+          <div class="prop orange"><span class="dot"></span><div>0 的立方根是 0；</div></div>
+          <div class="prop orange"><span class="dot"></span><div>负数的立方根是负数；</div></div>
+          <div class="prop orange"><span class="dot"></span><div>任何一个数都有且只有一个立方根。</div></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例7</div>
+          <div class="body">
+            <div class="q">求下列各数的立方根：(1) 27；(2) -1000；(3) 64/125；(4) 0。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) 因为 3³ = 27，所以 27 的立方根是 3；<br>
+              (2) 因为 (-10)³ = -1000，所以 -1000 的立方根是 -10；<br>
+              (3) 因为 (4/5)³ = 64/125，所以 64/125 的立方根是 4/5；<br>
+              (4) 因为 0³ = 0，所以 0 的立方根是 0。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title green">19.2 实数</div>
+        <div class="props">
+          <div class="prop"><span class="dot"></span><div>边长为 1 的正方形的对角线长度不是有理数，从而发现无理数；</div></div>
+          <div class="prop"><span class="dot"></span><div>圆周率 π 是一个无理数；</div></div>
+          <div class="prop"><span class="dot"></span><div>有理数和无理数统称为实数；</div></div>
+          <div class="prop"><span class="dot"></span><div>实数与数轴上的点一一对应；</div></div>
+          <div class="prop"><span class="dot"></span><div>有理数的运算法则、性质及大小比较可推广到实数范畴。</div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== 第20章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">20</div>
+      <div>
+        <h2>二次根式</h2>
+        <p class="sub">二次根式 · 最简二次根式 · 运算</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <div class="section-title">20.1 二次根式及其性质</div>
+
+        <div class="def">
+          <strong>二次根式：</strong>形如 <span class="math">√<span class="sqrt">a</span></span>（<span class="math">a ≥ 0</span>）的式子叫作二次根式。其中 <span class="math">a</span> 叫作被开方数。二次根式必须有意义，即被开方数非负。
+        </div>
+
+        <div class="props">
+          <div class="prop"><span class="dot"></span><div><span class="math">√<span class="sqrt">a</span> ≥ 0</span>（<span class="math">a ≥ 0</span>）；</div></div>
+          <div class="prop"><span class="dot"></span><div><span class="math">(√<span class="sqrt">a</span>)² = a</span>（<span class="math">a ≥ 0</span>）；</div></div>
+          <div class="prop"><span class="dot"></span><div><span class="math">√<span class="sqrt">a²</span> = |a|</span>；</div></div>
+          <div class="prop"><span class="dot"></span><div>积的算术平方根：<span class="math">√<span class="sqrt">ab</span> = √<span class="sqrt">a</span> · √<span class="sqrt">b</span></span>（<span class="math">a ≥ 0, b ≥ 0</span>）；</div></div>
+          <div class="prop"><span class="dot"></span><div>商的算术平方根：<span class="math">√<span class="sqrt">a/b</span> = √<span class="sqrt">a</span> / √<span class="sqrt">b</span></span>（<span class="math">a ≥ 0, b &gt; 0</span>）。</div></div>
+        </div>
+
+        <div class="def green">
+          <strong>最简二次根式：</strong>被开方数中不含分母，且不含能开得尽方的因数或因式的二次根式，叫作最简二次根式。
+        </div>
+
+        <div class="example">
+          <div class="tag">例1</div>
+          <div class="body">
+            <div class="q">化简：(1) √<span class="sqrt">12</span>；(2) √<span class="sqrt">18</span>；(3) √<span class="sqrt">50</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">12</span> = √<span class="sqrt">4×3</span> = √<span class="sqrt">4</span>·√<span class="sqrt">3</span> = 2√<span class="sqrt">3</span>；<br>
+              (2) √<span class="sqrt">18</span> = √<span class="sqrt">9×2</span> = 3√<span class="sqrt">2</span>；<br>
+              (3) √<span class="sqrt">50</span> = √<span class="sqrt">25×2</span> = 5√<span class="sqrt">2</span>。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title green">20.2 二次根式的运算</div>
+
+        <div class="props">
+          <div class="prop"><span class="dot"></span><div><strong>乘法：</strong><span class="math">√<span class="sqrt">a</span> · √<span class="sqrt">b</span> = √<span class="sqrt">ab</span></span>（<span class="math">a ≥ 0, b ≥ 0</span>）；</div></div>
+          <div class="prop"><span class="dot"></span><div><strong>除法：</strong><span class="math">√<span class="sqrt">a</span> ÷ √<span class="sqrt">b</span> = √<span class="sqrt">a/b</span></span>（<span class="math">a ≥ 0, b &gt; 0</span>）；</div></div>
+          <div class="prop"><span class="dot"></span><div><strong>加减：</strong>先化简为最简二次根式，再合并被开方数相同的二次根式（同类二次根式）；</div></div>
+          <div class="prop"><span class="dot"></span><div><strong>分母有理化：</strong>通过分子分母同乘适当的因式，使分母不含二次根式。</div></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例2</div>
+          <div class="body">
+            <div class="q">计算：(1) √<span class="sqrt">8</span> + √<span class="sqrt">18</span>；(2) √<span class="sqrt">12</span> × √<span class="sqrt">3</span>；(3) (√<span class="sqrt">5</span> + √<span class="sqrt">2</span>)(√<span class="sqrt">5</span> - √<span class="sqrt">2</span>)。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) √<span class="sqrt">8</span> + √<span class="sqrt">18</span> = 2√<span class="sqrt">2</span> + 3√<span class="sqrt">2</span> = 5√<span class="sqrt">2</span>；<br>
+              (2) √<span class="sqrt">12</span> × √<span class="sqrt">3</span> = √<span class="sqrt">36</span> = 6；<br>
+              (3) (√<span class="sqrt">5</span> + √<span class="sqrt">2</span>)(√<span class="sqrt">5</span> - √<span class="sqrt">2</span>) = (√<span class="sqrt">5</span>)² - (√<span class="sqrt">2</span>)² = 5 - 2 = 3。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例3</div>
+          <div class="body">
+            <div class="q">分母有理化：(1) 1/√<span class="sqrt">3</span>；(2) 2/(√<span class="sqrt">5</span> + 1)。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              (1) 1/√<span class="sqrt">3</span> = (1×√<span class="sqrt">3</span>)/(√<span class="sqrt">3</span>×√<span class="sqrt">3</span>) = √<span class="sqrt">3</span>/3；<br>
+              (2) 2/(√<span class="sqrt">5</span> + 1) = 2(√<span class="sqrt">5</span> - 1)/[(√<span class="sqrt">5</span> + 1)(√<span class="sqrt">5</span> - 1)] = 2(√<span class="sqrt">5</span> - 1)/(5 - 1) = (√<span class="sqrt">5</span> - 1)/2。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== 第21章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">21</div>
+      <div>
+        <h2>一元二次方程</h2>
+        <p class="sub">概念 · 解法 · 判别式 · 根与系数的关系 · 应用</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <div class="section-title purple">21.1 一元二次方程的概念</div>
+
+        <div class="def purple">
+          <strong>一元二次方程：</strong>只含有一个未知数，并且未知数的最高次数是 2 的整式方程，叫作一元二次方程。一般形式为
+          <div class="formula"><span class="math">ax² + bx + c = 0</span>（<span class="math">a ≠ 0</span>）</div>
+          其中 <span class="math">a</span> 是二次项系数，<span class="math">b</span> 是一次项系数，<span class="math">c</span> 是常数项。
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title purple">21.2 一元二次方程的解法</div>
+
+        <div class="props">
+          <div class="prop purple"><span class="dot"></span><div><strong>直接开平方法：</strong>适用于形如 <span class="math">x² = p</span> 或 <span class="math">(x+m)² = p</span>（<span class="math">p ≥ 0</span>）的方程；</div></div>
+          <div class="prop purple"><span class="dot"></span><div><strong>配方法：</strong>通过配方将方程化为 <span class="math">(x+m)² = n</span> 的形式；</div></div>
+          <div class="prop purple"><span class="dot"></span><div><strong>公式法：</strong><span class="math">x = [-b ± √(b²-4ac)] / (2a)</span>（<span class="math">b²-4ac ≥ 0</span>）；</div></div>
+          <div class="prop purple"><span class="dot"></span><div><strong>因式分解法：</strong>将方程一边化为两个一次因式的积，另一边为 0，再分别令每个因式为 0。</div></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例1</div>
+          <div class="body">
+            <div class="q">用公式法解方程：<span class="math">x² - 4x + 3 = 0</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              这里 <span class="math">a = 1, b = -4, c = 3</span>。<br>
+              <span class="math">b² - 4ac = (-4)² - 4×1×3 = 16 - 12 = 4 &gt; 0</span>。<br>
+              <span class="math">x = [-(-4) ± √<span class="sqrt">4</span>] / (2×1) = (4 ± 2)/2</span>。<br>
+              所以 <span class="math">x₁ = 3, x₂ = 1</span>。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例2</div>
+          <div class="body">
+            <div class="q">用因式分解法解方程：<span class="math">x² - 5x + 6 = 0</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              将左边因式分解，得 <span class="math">(x - 2)(x - 3) = 0</span>。<br>
+              所以 <span class="math">x - 2 = 0</span> 或 <span class="math">x - 3 = 0</span>，<br>
+              即 <span class="math">x₁ = 2, x₂ = 3</span>。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title purple">21.3 一元二次方程的判别式</div>
+
+        <div class="def purple">
+          <strong>判别式：</strong>对于一元二次方程 <span class="math">ax² + bx + c = 0</span>（<span class="math">a ≠ 0</span>），称 <span class="math">Δ = b² - 4ac</span> 为根的判别式。
+        </div>
+
+        <div class="props">
+          <div class="prop purple"><span class="dot"></span><div><span class="math">Δ &gt; 0</span> ⇔ 方程有两个不相等的实数根；</div></div>
+          <div class="prop purple"><span class="dot"></span><div><span class="math">Δ = 0</span> ⇔ 方程有两个相等的实数根；</div></div>
+          <div class="prop purple"><span class="dot"></span><div><span class="math">Δ &lt; 0</span> ⇔ 方程没有实数根。</div></div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title purple">21.4 一元二次方程的根与系数的关系</div>
+
+        <div class="def purple">
+          <strong>韦达定理：</strong>若 <span class="math">x₁, x₂</span> 是一元二次方程 <span class="math">ax² + bx + c = 0</span>（<span class="math">a ≠ 0, Δ ≥ 0</span>）的两个根，则
+          <div class="formula"><span class="math">x₁ + x₂ = -b/a</span>，<span class="math">x₁ · x₂ = c/a</span></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例3</div>
+          <div class="body">
+            <div class="q">已知方程 <span class="math">x² - 5x + 6 = 0</span> 的两根为 <span class="math">x₁, x₂</span>，求 <span class="math">x₁ + x₂</span> 与 <span class="math">x₁x₂</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              由根与系数的关系，<br>
+              <span class="math">x₁ + x₂ = -(-5)/1 = 5</span>，<br>
+              <span class="math">x₁x₂ = 6/1 = 6</span>。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title purple">21.5 一元二次方程的应用</div>
+        <div class="props">
+          <div class="prop purple"><span class="dot"></span><div>列一元二次方程解应用题的一般步骤：审题、设未知数、列方程、解方程、检验、作答；</div></div>
+          <div class="prop purple"><span class="dot"></span><div>常见类型：面积问题、增长率问题、数字问题、利润问题等。</div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== 第22章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">22</div>
+      <div>
+        <h2>直角三角形</h2>
+        <p class="sub">性质 · 判定 · 角平分线 · 勾股定理</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <div class="section-title orange">22.1 直角三角形</div>
+
+        <div class="def orange">
+          <strong>直角三角形：</strong>有一个角是直角的三角形叫作直角三角形。直角所对的边叫作斜边，另外两边叫作直角边。
+        </div>
+
+        <div class="props">
+          <div class="prop orange"><span class="dot"></span><div><strong>性质：</strong>直角三角形的两个锐角互余；</div></div>
+          <div class="prop orange"><span class="dot"></span><div><strong>性质：</strong>直角三角形斜边上的中线等于斜边的一半；</div></div>
+          <div class="prop orange"><span class="dot"></span><div><strong>判定：</strong>有两个角互余的三角形是直角三角形；</div></div>
+          <div class="prop orange"><span class="dot"></span><div><strong>全等判定：</strong>除 SAS、ASA、AAS、SSS 外，直角三角形还有 HL（斜边、直角边）判定。</div></div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例1</div>
+          <div class="body">
+            <div class="q">在 Rt△ABC 中，∠C = 90°，∠A = 35°，求 ∠B。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              因为直角三角形的两个锐角互余，<br>
+              所以 ∠B = 90° - ∠A = 90° - 35° = 55°。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title orange">22.2 角平分线</div>
+
+        <div class="def orange">
+          <strong>角平分线的性质：</strong>角平分线上的点到角的两边的距离相等。
+        </div>
+
+        <div class="def orange">
+          <strong>角平分线的判定：</strong>角的内部到角的两边距离相等的点，在这个角的平分线上。
+        </div>
+
+        <div class="props">
+          <div class="prop orange"><span class="dot"></span><div>作角平分线：可用尺规作图（以顶点为圆心，适当长为半径画弧，分别交两边于两点；再分别以这两点为圆心，大于两点间距离一半的长为半径画弧，两弧交于一点；连接顶点与该点）。</div></div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <div class="section-title orange">22.3 勾股定理</div>
+
+        <div class="def orange">
+          <strong>勾股定理：</strong>直角三角形两条直角边的平方和等于斜边的平方。即若直角三角形的两条直角边分别为 <span class="math">a, b</span>，斜边为 <span class="math">c</span>，则
+          <div class="formula"><span class="math">a² + b² = c²</span></div>
+        </div>
+
+        <div class="def orange">
+          <strong>勾股定理的逆定理：</strong>如果三角形的三边长 <span class="math">a, b, c</span> 满足 <span class="math">a² + b² = c²</span>，那么这个三角形是直角三角形，且边 <span class="math">c</span> 所对的角是直角。
+        </div>
+
+        <div class="example">
+          <div class="tag">例2</div>
+          <div class="body">
+            <div class="q">在 Rt△ABC 中，∠C = 90°，<span class="math">a = 3, b = 4</span>，求斜边 <span class="math">c</span>。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              由勾股定理，<span class="math">c² = a² + b² = 3² + 4² = 9 + 16 = 25</span>，<br>
+              所以 <span class="math">c = √<span class="sqrt">25</span> = 5</span>。
+            </div>
+          </div>
+        </div>
+
+        <div class="example">
+          <div class="tag">例3</div>
+          <div class="body">
+            <div class="q">判断以长度 6、8、10 为三边的三角形是否为直角三角形。</div>
+            <div class="solution">
+              <span class="label">解</span>
+              因为 <span class="math">6² + 8² = 36 + 64 = 100 = 10²</span>，<br>
+              满足 <span class="math">a² + b² = c²</span>，<br>
+              所以这个三角形是直角三角形，且长度为 10 的边所对的角是直角。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== 综合与实践 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">实</div>
+      <div>
+        <h2>综合与实践</h2>
+        <p class="sub">数学视角下的实际问题</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="toc">
+        <div class="toc-item"><span class="code">实践</span><div>理财小课堂 <span class="desc">——从数学角度研究理财问题</span></div></div>
+        <div class="toc-item"><span class="code">实践</span><div>“勾股定理”证明中的中国智慧 <span class="desc">——体验勾股定理证明中的中国智慧</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 速记表 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <div class="num">∑</div>
+      <div>
+        <h2>核心结论速记</h2>
+        <p class="sub">平方根 · 立方根 · 二次根式 · 一元二次方程 · 直角三角形</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>知识点</th><th>核心内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>算术平方根</td><td>√<span class="sqrt">a</span> ≥ 0（a ≥ 0）；√<span class="sqrt">0</span> = 0</td></tr>
+            <tr><td>平方根</td><td>正数有两个平方根 ±√<span class="sqrt">a</span>；0 的平方根是 0；负数无平方根</td></tr>
+            <tr><td>立方根</td><td>任何数都有唯一立方根 ∛<span class="sqrt">a</span>；正正、负负、0 为 0</td></tr>
+            <tr><td>小数点移动规律</td><td>被开方数小数点移动两位，算术平方根小数点移动一位</td></tr>
+            <tr><td>实数</td><td>有理数 + 无理数；与数轴上的点一一对应</td></tr>
+            <tr><td>二次根式</td><td>√<span class="sqrt">a</span>（a ≥ 0）；√<span class="sqrt">a²</span> = |a|；√<span class="sqrt">ab</span> = √<span class="sqrt">a</span>·√<span class="sqrt">b</span>（a,b ≥ 0）</td></tr>
+            <tr><td>一元二次方程</td><td>一般形式 ax² + bx + c = 0（a ≠ 0）；判别式 Δ = b² - 4ac</td></tr>
+            <tr><td>韦达定理</td><td>x₁ + x₂ = -b/a，x₁x₂ = c/a</td></tr>
+            <tr><td>直角三角形</td><td>两锐角互余；斜边中线等于斜边一半；HL 全等判定</td></tr>
+            <tr><td>勾股定理</td><td>a² + b² = c²；逆定理可判定直角三角形</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>依据《义务教育教科书（五·四学制）数学 八年级上册》整理 · 上海教育出版社</footer>
+
+</div>
+</body>
+</html>

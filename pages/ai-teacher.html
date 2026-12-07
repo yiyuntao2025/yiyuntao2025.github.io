@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 老师</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <style>
+    html, body { height: 100%; }
+
+    .ai-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 24px;
+    }
+
+    .ai-header {
+      text-align: center;
+      font-size: 22px;
+      color: var(--brand);
+      font-weight: bold;
+      padding: 8px 0 12px;
+    }
+
+    /* 聊天气泡区 */
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .bubble {
+      max-width: 80%;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      line-height: 1.7;
+      word-wrap: break-word;
+      white-space: pre-wrap; /* 保留换行 */
+    }
+    .bubble.ai {
+      background: var(--brand-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      float: left;
+      clear: both;
+    }
+    .bubble.user {
+      background: var(--brand);
+      color: #fff;
+      border-top-right-radius: 4px;
+      float: right;
+      clear: both;
+    }
+    /* 清除浮动 */
+    .chat-box::after { content: ""; display: block; clear: both; }
+    .bubble.empty {
+      background: transparent;
+      color: var(--text-sub);
+      text-align: center;
+      float: none;
+      max-width: 100%;
+    }
+    /* Markdown 渲染内容样式 */
+    .bubble.md { white-space: normal; }
+    .bubble.md h1, .bubble.md h2, .bubble.md h3,
+    .bubble.md h4, .bubble.md h5, .bubble.md h6 {
+      margin: 8px 0 6px;
+      line-height: 1.4;
+      font-weight: bold;
+    }
+    .bubble.md h1 { font-size: 18px; }
+    .bubble.md h2 { font-size: 16px; }
+    .bubble.md h3 { font-size: 15px; }
+    .bubble.md h4, .bubble.md h5, .bubble.md h6 { font-size: 14px; }
+    .bubble.md p { margin: 0 0 8px; }
+    .bubble.md ul, .bubble.md ol { margin: 0 0 8px; padding-left: 22px; }
+    .bubble.md li { margin: 2px 0; }
+    .bubble.md pre {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 10px 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    .bubble.md code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+    }
+    .bubble.md pre code { background: transparent; padding: 0; }
+    .bubble.md a { color: var(--brand); text-decoration: underline; }
+
+    /* 输入区 */
+    .ai-input {
+      display: flex;
+      gap: 10px;
+      padding-top: 12px;
+    }
+    .ai-input textarea {
+      flex: 1;
+      resize: none;
+      height: 46px;
+      line-height: 1.5;
+    }
+    .ai-input .btn { height: 46px; }
+
+    .ai-note {
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ai-wrap">
+    <div class="ai-header">AI 数学老师</div>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="ai-input">
+      <textarea id="ai-input" placeholder="输入你的数学问题，例如：一次函数怎么判断象限？"></textarea>
+      <button class="btn btn-primary" id="btn-send">发送</button>
+      <button class="btn" id="btn-clear">清空</button>
+    </div>
+    <div class="ai-note">活动结束请删除 config.js 中的 API Key</div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var SYSTEM_PROMPT =
+        '你是八年级上册数学的 AI 老师，面向初中生，语气通俗鼓励，先讲思路再给步骤，必要时举例；' +
+        '与数学无关的问题礼貌引导回数学学习。';
+
+      var MAX_ROUNDS = 10; // 保留最近 10 轮对话
+
+      var chatBox = document.getElementById('chat-box');
+      var inputEl = document.getElementById('ai-input');
+      var btnSend = document.getElementById('btn-send');
+      var btnClear = document.getElementById('btn-clear');
+
+      // 对话历史（不包含 system，单独在请求时拼接）
+      var messages = [];
+
+      /* ---------- 添加气泡 ---------- */
+      function addBubble(role, text, isMarkdown) {
+        var div = document.createElement('div');
+        div.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
+        if (isMarkdown) {
+          div.classList.add('md');
+          div.innerHTML = renderMarkdown(text);
+        } else {
+          div.textContent = text;
+        }
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      /* ---------- 欢迎语 ---------- */
+      function welcome() {
+        addBubble('ai', '你好，我是你的 AI 数学老师！有任何八年级上册数学的问题都可以问我。');
+      }
+
+      /* ---------- 发送消息 ---------- */
+      function send() {
+        var text = inputEl.value.trim();
+        if (!text) return;
+
+        // 显示用户气泡
+        addBubble('user', text);
+        inputEl.value = '';
+
+        // 写入历史
+        messages.push({ role: 'user', content: text });
+
+        // 请求 API
+        callDeepSeek();
+      }
+
+      /* ---------- 调用 DeepSeek ---------- */
+      function callDeepSeek() {
+        var key = APP_CONFIG.DEEPSEEK_API_KEY;
+
+        // 无 Key 校验
+        if (!key || key === 'sk-此处替换' || key.indexOf('此处替换') !== -1) {
+          addBubble('ai', 'AI 老师暂时无法连接，请检查 API Key 或网络');
+          return;
+        }
+
+        // 构造请求体：system + 最近 10 轮
+        var recent = messages.slice(-MAX_ROUNDS * 2); // 每轮含 user/assistant 各一条
+        var body = {
+          model: APP_CONFIG.DEEPSEEK_MODEL,
+          messages: [{ role: 'system', content: SYSTEM_PROMPT }].concat(recent),
+          stream: false
+        };
+
+        // 临时占位气泡
+        var loadingDiv = document.createElement('div');
+        loadingDiv.className = 'bubble ai';
+        loadingDiv.textContent = '思考中...';
+        chatBox.appendChild(loadingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        fetch(APP_CONFIG.DEEPSEEK_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + key
+          },
+          body: JSON.stringify(body)
+        })
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            return res.json();
+          })
+          .then(function (data) {
+            // 移除占位
+            if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
+
+            var content = '';
+            if (data && data.choices && data.choices[0] && data.choices[0].message) {
+              content = data.choices[0].message.content || '';
+            }
+            if (!content) {
+              content = '（AI 没有返回内容，请稍后重试）';
+            }
+            addBubble('ai', content, true);
+            messages.push({ role: 'assistant', content: content });
+          })
+          .catch(function () {
+            if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
+            addBubble('ai', 'AI 老师暂时无法连接，请检查 API Key 或网络');
+            // 失败时移除刚才加入的用户消息，避免历史错乱（可保留，这里保留以便重试）
+          });
+      }
+
+      /* ---------- 清空对话 ---------- */
+      function clearChat() {
+        messages = [];
+        chatBox.innerHTML = '';
+        welcome();
+      }
+
+      /* ---------- 事件绑定 ---------- */
+      btnSend.addEventListener('click', send);
+      btnClear.addEventListener('click', clearChat);
+      inputEl.addEventListener('keydown', function (e) {
+        // Ctrl+Enter 或 Enter 发送（Shift+Enter 换行）
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      });
+
+      /* ---------- 初始化 ---------- */
+      welcome();
+    })();
+  </script>
+</body>
+</html>

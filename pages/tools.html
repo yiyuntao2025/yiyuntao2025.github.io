@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实用工具</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <style>
+    html, body { height: 100%; }
+    .tools-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Tab 切换 */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tabs button {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .tabs button.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 单位转换器 */
+    .conv-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .conv-row label { min-width: 70px; font-size: 14px; color: var(--text-sub); }
+    .conv-row select, .conv-row input { flex: 1; }
+    .conv-row .swap { width: auto; }
+    .conv-result {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--brand-light);
+      border-radius: var(--radius);
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--brand);
+      text-align: center;
+    }
+    .conv-formula { text-align: center; font-size: 13px; color: var(--text-sub); margin-top: 8px; }
+
+    /* 计算器 */
+    .calc {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .calc-screen {
+      background: var(--brand-light);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: right;
+      margin-bottom: 14px;
+      min-height: 60px;
+    }
+    .calc-expr {
+      font-size: 20px;
+      color: var(--text);
+      word-break: break-all;
+      min-height: 26px;
+    }
+    .calc-result {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--brand);
+      min-height: 34px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-grid button {
+      padding: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+      font-size: 18px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .calc-grid button:hover { background: var(--brand-light); border-color: var(--brand); }
+    .calc-grid button.fn { background: #F0F5FC; color: var(--brand-dark); }
+    .calc-grid button.eq { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .calc-grid button.eq:hover { background: var(--brand-dark); }
+    .calc-grid button.danger { color: var(--err); }
+  </style>
+</head>
+<body>
+
+  <div class="tools-wrap">
+    <!-- Tab -->
+    <div class="tabs">
+      <button data-tab="convert" class="active">单位转换器</button>
+      <button data-tab="calc">计算器</button>
+    </div>
+
+    <!-- 单位转换器 -->
+    <div class="tab-panel active" id="panel-convert">
+      <div class="conv-row">
+        <label>类别</label>
+        <select id="conv-category">
+          <option value="length">长度</option>
+          <option value="area">面积</option>
+          <option value="mass">质量</option>
+          <option value="temp">温度</option>
+        </select>
+      </div>
+      <div class="conv-row">
+        <label>数值</label>
+        <input type="text" id="conv-value" placeholder="输入数值">
+      </div>
+      <div class="conv-row">
+        <label>源单位</label>
+        <select id="conv-from"></select>
+        <button class="btn btn-sm swap" id="conv-swap" title="交换">⇄</button>
+      </div>
+      <div class="conv-row">
+        <label>目标单位</label>
+        <select id="conv-to"></select>
+      </div>
+      <div class="conv-result" id="conv-result">—</div>
+      <div class="conv-formula" id="conv-formula"></div>
+    </div>
+
+    <!-- 计算器 -->
+    <div class="tab-panel" id="panel-calc">
+      <div class="calc">
+        <div class="calc-screen">
+          <div class="calc-expr" id="calc-expr"></div>
+          <div class="calc-result" id="calc-result"></div>
+        </div>
+        <div class="calc-grid" id="calc-grid">
+          <!-- 按钮由 JS 生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================== 单位转换器 ===================== */
+
+      // 换算表：相对基准单位的倍数
+      var UNITS = {
+        length: {
+          name: '长度',
+          base: 'm',
+          units: {
+            'km':   { label: '千米 (km)',   factor: 1000 },
+            'm':    { label: '米 (m)',      factor: 1 },
+            'dm':   { label: '分米 (dm)',   factor: 0.1 },
+            'cm':   { label: '厘米 (cm)',   factor: 0.01 },
+            'mm':   { label: '毫米 (mm)',   factor: 0.001 },
+            'mile': { label: '英里 (mile)', factor: 1609.344 },
+            'yd':   { label: '码 (yd)',     factor: 0.9144 },
+            'ft':   { label: '英尺 (ft)',   factor: 0.3048 },
+            'in':   { label: '英寸 (in)',   factor: 0.0254 }
+          }
+        },
+        area: {
+          name: '面积',
+          base: 'm2',
+          units: {
+            'km2': { label: '平方千米 (km²)', factor: 1000000 },
+            'm2':  { label: '平方米 (m²)',    factor: 1 },
+            'cm2': { label: '平方厘米 (cm²)', factor: 0.0001 },
+            'ha':  { label: '公顷 (ha)',      factor: 10000 },
+            'mu':  { label: '亩',             factor: 666.6666667 },
+            'ft2': { label: '平方英尺 (ft²)', factor: 0.09290304 }
+          }
+        },
+        mass: {
+          name: '质量',
+          base: 'kg',
+          units: {
+            't':   { label: '吨 (t)',       factor: 1000 },
+            'kg':  { label: '千克 (kg)',    factor: 1 },
+            'g':   { label: '克 (g)',       factor: 0.001 },
+            'mg':  { label: '毫克 (mg)',    factor: 0.000001 },
+            'jin': { label: '斤',           factor: 0.5 },
+            'lb':  { label: '磅 (lb)',      factor: 0.45359237 },
+            'oz':  { label: '盎司 (oz)',    factor: 0.028349523 }
+          }
+        },
+        temp: {
+          name: '温度',
+          base: 'C',
+          units: {
+            'C': { label: '摄氏度 (°C)' },
+            'F': { label: '华氏度 (°F)' },
+            'K': { label: '开尔文 (K)' }
+          }
+        }
+      };
+
+      var convCategory = document.getElementById('conv-category');
+      var convValue = document.getElementById('conv-value');
+      var convFrom = document.getElementById('conv-from');
+      var convTo = document.getElementById('conv-to');
+      var convResult = document.getElementById('conv-result');
+      var convFormula = document.getElementById('conv-formula');
+      var convSwap = document.getElementById('conv-swap');
+
+      function fillUnits() {
+        var cat = convCategory.value;
+        var keys = Object.keys(UNITS[cat].units);
+        convFrom.innerHTML = '';
+        convTo.innerHTML = '';
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var opt1 = document.createElement('option');
+          opt1.value = k;
+          opt1.textContent = UNITS[cat].units[k].label;
+          convFrom.appendChild(opt1);
+          var opt2 = document.createElement('option');
+          opt2.value = k;
+          opt2.textContent = UNITS[cat].units[k].label;
+          convTo.appendChild(opt2);
+        }
+        // 默认目标单位为第二个
+        if (keys.length > 1) convTo.value = keys[1];
+        compute();
+      }
+
+      // 温度转摄氏度
+      function toCelsius(unit, val) {
+        if (unit === 'C') return val;
+        if (unit === 'F') return (val - 32) * 5 / 9;
+        if (unit === 'K') return val - 273.15;
+        return val;
+      }
+      // 摄氏度转目标温度
+      function fromCelsius(unit, val) {
+        if (unit === 'C') return val;
+        if (unit === 'F') return val * 9 / 5 + 32;
+        if (unit === 'K') return val + 273.15;
+        return val;
+      }
+
+      function compute() {
+        var cat = convCategory.value;
+        var raw = convValue.value.trim();
+        var val = parseFloat(raw);
+        if (isNaN(val)) {
+          convResult.textContent = '请输入有效数值';
+          convFormula.textContent = '';
+          return;
+        }
+        var from = convFrom.value;
+        var to = convTo.value;
+
+        var result;
+        if (cat === 'temp') {
+          result = fromCelsius(to, toCelsius(from, val));
+          convFormula.textContent = UNITS[cat].units[from].label + ' → ' + UNITS[cat].units[to].label;
+        } else {
+          var f = UNITS[cat].units[from].factor;
+          var t = UNITS[cat].units[to].factor;
+          result = val * f / t;
+          convFormula.textContent = val + ' × ' + f + ' ÷ ' + t;
+        }
+
+        // 控制显示精度
+        var display = Math.abs(result) >= 1e6 || (Math.abs(result) < 1e-6 && result !== 0)
+          ? result.toExponential(6)
+          : String(parseFloat(result.toFixed(6)));
+        convResult.textContent = display + ' ' + UNITS[cat].units[to].label;
+      }
+
+      convCategory.addEventListener('change', fillUnits);
+      convValue.addEventListener('input', compute);
+      convFrom.addEventListener('change', compute);
+      convTo.addEventListener('change', compute);
+      convSwap.addEventListener('click', function () {
+        var tmp = convFrom.value;
+        convFrom.value = convTo.value;
+        convTo.value = tmp;
+        compute();
+      });
+
+      /* ===================== 计算器 ===================== */
+
+      var calcGrid = document.getElementById('calc-grid');
+      var calcExpr = document.getElementById('calc-expr');
+      var calcResult = document.getElementById('calc-result');
+
+      // 按钮定义：label=显示，sym=内部符号，type=类别
+      var BUTTONS = [
+        { label: 'C',  sym: 'C',  type: 'danger' },
+        { label: '⌫',  sym: 'back', type: 'danger' },
+        { label: '(',  sym: '(',  type: 'fn' },
+        { label: ')',  sym: ')',  type: 'fn' },
+        { label: '7',  sym: '7',  type: 'num' },
+        { label: '8',  sym: '8',  type: 'num' },
+        { label: '9',  sym: '9',  type: 'num' },
+        { label: '÷',  sym: '/',  type: 'op' },
+        { label: '4',  sym: '4',  type: 'num' },
+        { label: '5',  sym: '5',  type: 'num' },
+        { label: '6',  sym: '6',  type: 'num' },
+        { label: '×',  sym: '*',  type: 'op' },
+        { label: '1',  sym: '1',  type: 'num' },
+        { label: '2',  sym: '2',  type: 'num' },
+        { label: '3',  sym: '3',  type: 'num' },
+        { label: '−',  sym: '-',  type: 'op' },
+        { label: '0',  sym: '0',  type: 'num' },
+        { label: '.',  sym: '.',  type: 'num' },
+        { label: '%',  sym: '%',  type: 'op' },
+        { label: '+',  sym: '+',  type: 'op' },
+        { label: '√',  sym: 'sqrt(', type: 'fn' },
+        { label: '^',  sym: '^',  type: 'op' },
+        { label: '=',  sym: '=',  type: 'eq' }
+      ];
+
+      var expr = ''; // 内部符号表达式
+
+      function buildCalcGrid() {
+        for (var i = 0; i < BUTTONS.length; i++) {
+          var b = BUTTONS[i];
+          var btn = document.createElement('button');
+          btn.textContent = b.label;
+          btn.className = b.type === 'danger' ? 'danger' : (b.type === 'fn' ? 'fn' : (b.type === 'eq' ? 'eq' : ''));
+          btn.setAttribute('data-sym', b.sym);
+          calcGrid.appendChild(btn);
+        }
+      }
+
+      // 内部符号 → 显示（美化）
+      function displayExpr(s) {
+        return s.replace(/sqrt\(/g, '√').replace(/\*/g, '×').replace(/\//g, '÷');
+      }
+
+      function renderCalc() {
+        calcExpr.textContent = displayExpr(expr) || '';
+      }
+
+      /* ---------- 词法分析（白名单校验） ---------- */
+      function tokenize(s) {
+        var tokens = [];
+        var i = 0;
+        while (i < s.length) {
+          var c = s[i];
+          if (c === ' ') { i++; continue; }
+          if (/[0-9.]/.test(c)) {
+            var num = '';
+            while (i < s.length && /[0-9.]/.test(s[i])) { num += s[i]; i++; }
+            tokens.push({ type: 'num', value: parseFloat(num) });
+          } else if (c === '+' || c === '-' || c === '*' || c === '/' || c === '^') {
+            tokens.push({ type: 'op', value: c });
+            i++;
+          } else if (c === '(') { tokens.push({ type: 'lp' }); i++; }
+          else if (c === ')') { tokens.push({ type: 'rp' }); i++; }
+          else if (c === '%') { tokens.push({ type: 'percent' }); i++; }
+          else if (s.slice(i, i + 4) === 'sqrt') { tokens.push({ type: 'func', value: 'sqrt' }); i += 4; }
+          else { throw new Error('非法字符'); }
+        }
+        return tokens;
+      }
+
+      /* ---------- 调度场算法转 RPN ---------- */
+      function toRPN(tokens) {
+        var output = [];
+        var stack = [];
+        var prec = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
+        var rightAssoc = { '^': true };
+
+        function isUnary(idx) {
+          if (idx === 0) return true;
+          var p = tokens[idx - 1];
+          return p.type === 'op' || p.type === 'lp' || p.type === 'func';
+        }
+
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (t.type === 'num') { output.push(t); }
+          else if (t.type === 'func') { stack.push(t); }
+          else if (t.type === 'percent') { output.push(t); }
+          else if (t.type === 'op') {
+            if (t.value === '-' && isUnary(i)) {
+              stack.push({ type: 'func', value: 'neg' });
+              continue;
+            }
+            while (stack.length) {
+              var top = stack[stack.length - 1];
+              if (top.type === 'func') { output.push(stack.pop()); continue; }
+              if (top.type === 'op' &&
+                  (prec[top.value] > prec[t.value] ||
+                   (prec[top.value] === prec[t.value] && !rightAssoc[t.value]))) {
+                output.push(stack.pop());
+              } else { break; }
+            }
+            stack.push(t);
+          }
+          else if (t.type === 'lp') { stack.push(t); }
+          else if (t.type === 'rp') {
+            while (stack.length && stack[stack.length - 1].type !== 'lp') {
+              output.push(stack.pop());
+            }
+            if (stack.length) stack.pop(); // 弹出 lp
+            if (stack.length && stack[stack.length - 1].type === 'func') {
+              output.push(stack.pop()); // 如 sqrt
+            }
+          }
+        }
+        while (stack.length) output.push(stack.pop());
+        return output;
+      }
+
+      /* ---------- RPN 求值 ---------- */
+      function evalRPN(rpn) {
+        var stack = [];
+        for (var i = 0; i < rpn.length; i++) {
+          var t = rpn[i];
+          if (t.type === 'num') { stack.push(t.value); }
+          else if (t.type === 'op') {
+            if (stack.length < 2) throw new Error('表达式错误');
+            var b = stack.pop(), a = stack.pop();
+            switch (t.value) {
+              case '+': stack.push(a + b); break;
+              case '-': stack.push(a - b); break;
+              case '*': stack.push(a * b); break;
+              case '/': stack.push(a / b); break;
+              case '^': stack.push(Math.pow(a, b)); break;
+            }
+          }
+          else if (t.type === 'percent') {
+            var v = stack.pop();
+            stack.push(v / 100);
+          }
+          else if (t.type === 'func') {
+            if (stack.length < 1) throw new Error('表达式错误');
+            var x = stack.pop();
+            if (t.value === 'sqrt') stack.push(Math.sqrt(x));
+            else if (t.value === 'neg') stack.push(-x);
+          }
+        }
+        if (stack.length !== 1) throw new Error('表达式错误');
+        return stack[0];
+      }
+
+      /* ---------- 安全计算入口（无 eval） ---------- */
+      function safeCalculate(s) {
+        if (!s) return '';
+        var tokens = tokenize(s); // 白名单校验，非法字符抛错
+        var rpn = toRPN(tokens);
+        var result = evalRPN(rpn);
+        if (!isFinite(result)) return '错误（可能除以零）';
+        return String(parseFloat(result.toFixed(10)));
+      }
+
+      function handleCalcKey(sym) {
+        if (sym === 'C') {
+          expr = '';
+          calcResult.textContent = '';
+          renderCalc();
+          return;
+        }
+        if (sym === 'back') {
+          // 退格：删除末尾一个"逻辑符号"（sqrt( 视为一个整体）
+          if (expr.endsWith('sqrt(')) {
+            expr = expr.slice(0, -5);
+          } else {
+            expr = expr.slice(0, -1);
+          }
+          renderCalc();
+          return;
+        }
+        if (sym === '=') {
+          try {
+            var r = safeCalculate(expr);
+            calcResult.textContent = '= ' + r;
+          } catch (e) {
+            calcResult.textContent = '表达式错误';
+          }
+          return;
+        }
+        // 追加符号
+        expr += sym;
+        renderCalc();
+        // 实时预览结果（可选，出错静默）
+        try {
+          var preview = safeCalculate(expr);
+          if (preview !== '') calcResult.textContent = '= ' + preview;
+        } catch (e) { /* 忽略中间态错误 */ }
+      }
+
+      calcGrid.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-sym]');
+        if (!btn) return;
+        handleCalcKey(btn.getAttribute('data-sym'));
+      });
+
+      /* ===================== Tab 切换 ===================== */
+
+      var tabs = document.querySelectorAll('.tabs button');
+      var panels = {
+        convert: document.getElementById('panel-convert'),
+        calc: document.getElementById('panel-calc')
+      };
+
+      function switchTab(name) {
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === name);
+        }
+        for (var key in panels) {
+          panels[key].classList.toggle('active', key === name);
+        }
+      }
+
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener('click', function (e) {
+          switchTab(e.target.getAttribute('data-tab'));
+        });
+      }
+
+      /* ---------- 初始化 ---------- */
+      buildCalcGrid();
+      fillUnits();
+      renderCalc();
+    })();
+  </script>
+</body>
+</html>

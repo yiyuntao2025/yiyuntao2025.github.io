@@ -1,0 +1,290 @@
+/* ============================================================
+ * common.css —— 全局公共样式（教育清爽风）
+ * 主色 #4A90D9，圆角卡片，微软雅黑，适配 1366×768 及以上
+ * ============================================================ */
+
+/* ---------- CSS 变量 ---------- */
+:root {
+  --brand: #4A90D9;        /* 主色 */
+  --brand-dark: #357ABD;   /* 主色深（hover） */
+  --brand-light: #EAF2FC;  /* 主色浅（背景） */
+  --radius: 12px;          /* 圆角 */
+  --ok: #27AE60;           /* 正确 */
+  --err: #E74C3C;          /* 错误 */
+  --warn: #F39C12;         /* 警示 */
+  --text: #2C3E50;         /* 正文 */
+  --text-sub: #7F8C8D;     /* 次要文字 */
+  --bg: #F4F7FB;           /* 页面背景 */
+  --card-bg: #FFFFFF;      /* 卡片背景 */
+  --border: #E4EAF2;       /* 边框 */
+  --shadow: 0 2px 10px rgba(74, 144, 217, 0.10); /* 卡片阴影 */
+}
+
+/* ---------- 重置 ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: "Microsoft YaHei", "PingFang SC", "微软雅黑", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-block;
+  padding: 10px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  user-select: none;
+}
+.btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+.btn-primary:disabled {
+  background: #B8CFE8;
+  border-color: #B8CFE8;
+  cursor: not-allowed;
+}
+
+/* 小号按钮 */
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* ---------- 输入框 ---------- */
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+/* ---------- 进度条 ---------- */
+.progress {
+  width: 100%;
+  height: 10px;
+  background: var(--brand-light);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* ---------- 正确 / 错误反馈 ---------- */
+.feedback-ok {
+  color: var(--ok);
+  background: rgba(39, 174, 96, 0.10);
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.feedback-err {
+  color: var(--err);
+  background: rgba(231, 76, 60, 0.10);
+  border: 1px solid var(--err);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+/* 选项按钮选中态 */
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+.option:hover {
+  border-color: var(--brand);
+  background: var(--brand-light);
+}
+.option.correct {
+  border-color: var(--ok);
+  background: rgba(39, 174, 96, 0.12);
+  color: var(--ok);
+}
+.option.wrong {
+  border-color: var(--err);
+  background: rgba(231, 76, 60, 0.12);
+  color: var(--err);
+}
+.option:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- 滚动条美化 ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #C6D6E8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 拖拽匹配（趣味问答 match 型） ---------- */
+.drag-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  cursor: grab;
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.drag-card:active { cursor: grabbing; }
+.drag-card.dragging-source { opacity: 0.4; }
+.drag-card.used { opacity: 0.55; border-style: dashed; }
+.drag-card.selected { border-color: var(--brand); background: var(--brand-light); }
+
+.dragging {
+  opacity: 0.85;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(74, 144, 217, 0.35);
+}
+
+.drop-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-sub);
+  font-size: 14px;
+  background: #FBFDFF;
+  transition: all 0.2s ease;
+}
+.drop-slot .slot-right { font-weight: bold; color: var(--text); }
+.drop-slot .slot-matched {
+  color: var(--brand);
+  font-size: 14px;
+  background: var(--brand-light);
+  border-radius: 6px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.drop-slot.drag-over {
+  border-color: var(--brand);
+  background: var(--brand-light);
+}
+.drop-slot.filled {
+  border-style: solid;
+  border-color: var(--brand);
+  background: #fff;
+}
+.drop-slot.match-ok { border-color: var(--ok); background: rgba(39, 174, 96, 0.08); }
+.drop-slot.match-err { border-color: var(--err); background: rgba(231, 76, 60, 0.08); }
+
+/* ---------- 数学公式（Markdown 内的 LaTeX） ---------- */
+.math {
+  font-style: italic;
+  white-space: normal;
+}
+.math-block {
+  display: block;
+  text-align: center;
+  margin: 10px 0;
+  font-style: italic;
+  white-space: normal;
+}
+.math .frac, .math-block .frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  font-style: normal;
+}
+.frac-top {
+  border-bottom: 1px solid currentColor;
+  padding: 0 4px;
+}
+.frac-bot {
+  padding: 0 4px;
+}
+.sqrt {
+  border-top: 1px solid currentColor;
+  padding: 0 1px;
+}
